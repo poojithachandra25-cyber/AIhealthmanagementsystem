@@ -34,6 +34,8 @@
   flex-direction: column;
   width: 380px;
   height: min(600px, calc(100vh - 120px));
+  // dvh excludes the mobile browser toolbar; browsers without it keep the vh line.
+  height: min(600px, calc(100dvh - 120px));
   border-radius: 18px;
   overflow: hidden;
   background: #fff;

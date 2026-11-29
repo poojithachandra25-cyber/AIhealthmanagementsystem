@@ -1,0 +1,25 @@
+# Browsers MedPoint is built for. esbuild (JS syntax) and Autoprefixer (CSS
+# vendor prefixes) both read this file.
+#
+# Angular 22's own baseline is Chrome/Edge/Firefox 119+ and Safari 17+ (late 2023).
+# We go further back so patients on older devices can still book:
+#   - Chrome/Edge 109: the last versions for Windows 7/8/8.1
+#   - Firefox 115: the ESR still shipped to Windows 7 and older macOS
+#   - Safari/iOS 15.4: iPhones and iPads that can't update past iOS 15/16
+# The CLI warns that these "fall outside Angular's browser support". That is
+# expected: the gaps are covered by src/polyfills.ts and the CSS fallbacks.
+# Browsers without ES modules (IE11, legacy Edge) get the notice in index.html.
+
+last 2 Chrome versions
+last 2 Edge versions
+last 2 Firefox versions
+last 2 Safari versions
+last 2 iOS versions
+Chrome >= 109
+Edge >= 109
+Firefox >= 115
+Safari >= 15.4
+iOS >= 15.4
+Samsung >= 21
+ChromeAndroid >= 109
+FirefoxAndroid >= 115

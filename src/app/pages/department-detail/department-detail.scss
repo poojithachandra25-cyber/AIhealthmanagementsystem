@@ -279,3 +279,10 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// Browsers without color-mix() (Chrome < 111, Safari < 16.2, Firefox < 113).
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .hero {
+    box-shadow: 0 30px 60px rgba(17, 31, 45, 0.22);
+  }
+}

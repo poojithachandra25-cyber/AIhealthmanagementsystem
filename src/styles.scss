@@ -2,9 +2,15 @@
 
 html {
   color-scheme: light;
+  // `theme-type: light` emits plain colours. The default (`color-scheme`) wraps
+  // every system colour in `light-dark()`, which Chrome < 123, Firefox < 120 and
+  // Safari < 17.5 ignore, leaving Material components uncoloured.
   @include mat.theme(
     (
-      color: mat.$azure-palette,
+      color: (
+        primary: mat.$azure-palette,
+        theme-type: light,
+      ),
       typography: Manrope,
       density: 0,
     )
@@ -420,4 +426,93 @@ body {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ---------- Cross-browser / older-browser compatibility ---------- */
+
+html {
+  // Stop iOS Safari and Android Chrome inflating text after rotating to landscape.
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  // The grey flash mobile WebKit draws on every tap; Material ripples already give feedback.
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+// Material's disabled-state and ripple colours are `color-mix()` of on-surface
+// (#1a1b1f). Chrome < 111, Safari < 16.2 and Firefox < 113 drop those properties, so
+// disabled buttons and fields would look enabled. Give them the same colours as rgba.
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  html {
+    $o4: rgba(26, 27, 31, 0.04);
+    $o10: rgba(26, 27, 31, 0.1);
+    $o12: rgba(26, 27, 31, 0.12);
+    $o38: rgba(26, 27, 31, 0.38);
+
+    --mat-ripple-color: #{$o10};
+    --mat-form-field-filled-disabled-container-color: #{$o4};
+
+    --mat-button-filled-disabled-container-color: #{$o12};
+    --mat-button-outlined-disabled-outline-color: #{$o12};
+    --mat-button-protected-disabled-container-color: #{$o12};
+    --mat-button-tonal-disabled-container-color: #{$o12};
+    --mat-button-toggle-disabled-selected-state-background-color: #{$o12};
+    --mat-form-field-outlined-disabled-outline-color: #{$o12};
+
+    @each $token in (
+      button-filled-disabled-label-text-color, button-outlined-disabled-label-text-color,
+      button-protected-disabled-label-text-color, button-text-disabled-label-text-color,
+      button-tonal-disabled-label-text-color, button-toggle-disabled-selected-state-text-color,
+      button-toggle-disabled-state-text-color, icon-button-disabled-icon-color,
+      checkbox-disabled-label-color, checkbox-disabled-selected-icon-color,
+      checkbox-disabled-unselected-icon-color, pseudo-checkbox-full-disabled-selected-icon-color,
+      pseudo-checkbox-full-disabled-unselected-icon-color,
+      pseudo-checkbox-minimal-disabled-selected-checkmark-color,
+      datepicker-calendar-date-disabled-state-text-color,
+      datepicker-calendar-date-selected-disabled-state-background-color,
+      datepicker-calendar-date-today-disabled-state-outline-color,
+      form-field-disabled-input-text-placeholder-color, form-field-disabled-leading-icon-color,
+      form-field-disabled-select-arrow-color, form-field-disabled-trailing-icon-color,
+      form-field-filled-disabled-active-indicator-color, form-field-filled-disabled-input-text-color,
+      form-field-filled-disabled-label-text-color, form-field-outlined-disabled-input-text-color,
+      form-field-outlined-disabled-label-text-color, form-field-select-disabled-option-text-color,
+      select-disabled-arrow-color, select-disabled-trigger-text-color
+    ) {
+      --mat-#{$token}: #{$o38};
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Windows High Contrast / forced colours: keep custom pills and cards outlined.
+@media (forced-colors: active) {
+  .status-pill,
+  .pill-button,
+  .dash-card,
+  .info-card {
+    border: 1px solid CanvasText;
+  }
 }
