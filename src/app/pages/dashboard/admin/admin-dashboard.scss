@@ -224,3 +224,18 @@
 .count {
   white-space: nowrap;
 }
+
+// Browsers without color-mix() (Chrome < 111, Safari < 16.2, Firefox < 113).
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .bubble {
+    box-shadow: 0 8px 18px rgba(17, 31, 45, 0.18);
+  }
+  .stat-bottom rect:not(.last):not(.hit) {
+    fill: var(--c);
+    fill-opacity: 0.35;
+  }
+  .stat-bottom .fill {
+    fill: var(--c);
+    fill-opacity: 0.16;
+  }
+}

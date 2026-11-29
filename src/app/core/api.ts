@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios';
+import { storage } from './storage';
 
 export const TOKEN_KEY = 'mp_token';
 
@@ -6,7 +7,7 @@ export const TOKEN_KEY = 'mp_token';
 export const api = axios.create({ baseURL: '/api', timeout: 10000 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = storage.get(TOKEN_KEY);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });

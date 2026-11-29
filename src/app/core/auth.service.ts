@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { api, setSessionEndedHandler, TOKEN_KEY } from './api';
+import { storage } from './storage';
 
 export type Role = 'patient' | 'doctor' | 'admin';
 
@@ -62,7 +63,7 @@ export class AuthService {
   constructor() {
     setSessionEndedHandler((message) => this.endSession(message));
     if (this.currentUser()) {
-      this.scheduleExpiry(localStorage.getItem(TOKEN_KEY));
+      this.scheduleExpiry(storage.get(TOKEN_KEY));
       // Confirm the stored token with the API and refresh the user's details.
       api
         .get<{ user: User }>('/auth/me')
@@ -83,14 +84,14 @@ export class AuthService {
 
   logout(): void {
     clearTimeout(this.expiryTimer);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    storage.remove(TOKEN_KEY);
+    storage.remove(USER_KEY);
     this.currentUser.set(null);
   }
 
   /** Replaces the token, e.g. the fresh one the API returns after a password change. */
   setToken(token: string): void {
-    localStorage.setItem(TOKEN_KEY, token);
+    storage.set(TOKEN_KEY, token);
     this.scheduleExpiry(token);
   }
 
@@ -99,7 +100,7 @@ export class AuthService {
     const user = this.currentUser();
     if (!user) return;
     const next = { ...user, ...patch };
-    localStorage.setItem(USER_KEY, JSON.stringify(next));
+    storage.set(USER_KEY, JSON.stringify(next));
     this.currentUser.set(next);
   }
 
@@ -119,8 +120,8 @@ export class AuthService {
   }
 
   private persist({ token, user }: AuthResponse): User {
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    storage.set(TOKEN_KEY, token);
+    storage.set(USER_KEY, JSON.stringify(user));
     this.currentUser.set(user);
     this.sessionNotice.set('');
     this.scheduleExpiry(token);
@@ -142,13 +143,13 @@ export class AuthService {
   /** The stored user, only while their token exists and hasn't expired. */
   private restore(): User | null {
     try {
-      const raw = localStorage.getItem(USER_KEY);
-      const token = localStorage.getItem(TOKEN_KEY);
+      const raw = storage.get(USER_KEY);
+      const token = storage.get(TOKEN_KEY);
       const expiresAt = token ? tokenExpiry(token) : null;
       if (!raw || !token || !expiresAt || expiresAt <= Date.now()) {
         if (raw || token) {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(USER_KEY);
+          storage.remove(TOKEN_KEY);
+          storage.remove(USER_KEY);
           this.sessionNotice.set('Your session has expired. Please log in again.');
         }
         return null;

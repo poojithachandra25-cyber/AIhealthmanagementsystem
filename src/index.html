@@ -5,13 +5,59 @@
   <title>MedPoint HMS</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#2d7cf5">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .mp-unsupported { display: none; max-width: 560px; margin: 12vh auto; padding: 32px 28px;
+      border-radius: 20px; background: #fff; color: #12273d; text-align: center;
+      font-family: Manrope, 'Helvetica Neue', Arial, sans-serif; line-height: 1.55;
+      box-shadow: 0 20px 50px rgba(17, 31, 45, 0.12); }
+    .mp-unsupported h1 { margin: 0 0 12px; font-size: 1.5rem; }
+    .mp-unsupported p { margin: 0 0 12px; color: #50627c; }
+    .mp-unsupported a { color: #1b5fc8; font-weight: 700; }
+  </style>
 </head>
 <body>
   <app-root></app-root>
+
+  <div class="mp-unsupported" id="mp-unsupported" role="alert">
+    <h1>Please update your browser</h1>
+    <p>MedPoint needs a newer browser to book appointments and view your records securely.</p>
+    <p>Use the latest
+      <a href="https://www.google.com/chrome/" rel="noopener">Chrome</a>,
+      <a href="https://www.microsoft.com/edge" rel="noopener">Edge</a>,
+      <a href="https://www.mozilla.org/firefox/" rel="noopener">Firefox</a> or Safari
+      (iOS 15.4 or later).</p>
+  </div>
+  <noscript>
+    <div class="mp-unsupported" style="display:block">
+      <h1>JavaScript is turned off</h1>
+      <p>MedPoint needs JavaScript. Please enable it in your browser settings and reload the page.</p>
+    </div>
+  </noscript>
+
+  <!-- ES5 on purpose: it must run in browsers too old for the app itself (IE11, legacy
+       Edge, Chrome < 98, Safari < 15.4), where the app bundle would fail and leave a blank
+       page. The checks are features of the oldest browsers listed in .browserslistrc. -->
+  <script>
+    (function () {
+      var ok = 'noModule' in document.createElement('script') &&
+        typeof Object.hasOwn === 'function' &&
+        typeof Array.prototype.at === 'function' &&
+        typeof window.structuredClone === 'function' &&
+        typeof window.ResizeObserver === 'function' &&
+        !!(window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1'));
+      if (!ok) {
+        var app = document.getElementsByTagName('app-root')[0];
+        if (app) app.parentNode.removeChild(app);
+        document.getElementById('mp-unsupported').style.display = 'block';
+      }
+    })();
+  </script>
 </body>
 </html>
