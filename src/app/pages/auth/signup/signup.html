@@ -81,6 +81,18 @@
             </p>
           }
 
+          @if (role() === 'admin') {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Admin invite code</mat-label>
+              <input matInput formControlName="adminCode" autocomplete="off" spellcheck="false" />
+              <mat-icon matSuffix>admin_panel_settings</mat-icon>
+              <mat-hint>Ask an existing MedPoint administrator for the code.</mat-hint>
+              @if (form.controls.adminCode.hasError('required')) {
+                <mat-error>The admin invite code is required</mat-error>
+              }
+            </mat-form-field>
+          }
+
           <mat-form-field appearance="outline">
             <mat-label>Password</mat-label>
             <input

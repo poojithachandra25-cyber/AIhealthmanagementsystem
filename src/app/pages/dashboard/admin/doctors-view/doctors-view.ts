@@ -8,6 +8,8 @@ import { NotifyService } from '../../../../core/notify.service';
 import { DAY_NAMES, initialsOf } from '../../dashboard.data';
 import { AdminDepartment, AdminDoctor, adminApi } from '../admin.api';
 import { DoctorFormData, DoctorFormDialog } from '../doctor-form-dialog/doctor-form-dialog';
+import { DepartmentsStore } from '../../../../core/departments.store';
+import { aiDoctorImage } from '../../../../core/doctor-avatar';
 
 /** Doctors grid; Add doctor and Edit open the same form (doctor-form-dialog): /dashboard?view=doctors */
 @Component({
@@ -17,9 +19,12 @@ import { DoctorFormData, DoctorFormDialog } from '../doctor-form-dialog/doctor-f
   styleUrl: './doctors-view.scss',
 })
 export class AdminDoctorsView implements OnInit {
+  /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
+  protected readonly aiImage = aiDoctorImage;
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
+  private readonly departmentsStore = inject(DepartmentsStore);
 
   /** `?add=1` opens the Add doctor form (top-bar button). */
   readonly add = input<string>();
@@ -97,7 +102,17 @@ export class AdminDoctorsView implements OnInit {
         autoFocus: false,
       })
       .afterClosed()
-      .subscribe((result) => result && done(result));
+      .subscribe((result) => {
+        if (!result) return;
+        done(result);
+        // The website's department pages read the same doctors: refresh them now.
+        this.brokenPhotos.update((s) => {
+          const next = new Set(s);
+          next.delete(result.id);
+          return next;
+        });
+        void this.departmentsStore.refresh();
+      });
   }
 
   protected photoFailed(id: number): void {

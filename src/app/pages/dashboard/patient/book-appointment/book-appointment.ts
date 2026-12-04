@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../../../core/api';
 import { BookDialog, BookDialogData } from '../book-dialog/book-dialog';
 import { Appointment, DAY_NAMES, Doctor, initialsOf, moneyWhole, patientApi, timeLabel } from '../patient.api';
+import { aiDoctorImage } from '../../../../core/doctor-avatar';
 
 @Component({
   selector: 'app-book-appointment',
@@ -14,6 +15,8 @@ import { Appointment, DAY_NAMES, Doctor, initialsOf, moneyWhole, patientApi, tim
   styleUrl: './book-appointment.scss',
 })
 export class BookAppointment implements OnInit {
+  /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
+  protected readonly aiImage = aiDoctorImage;
   private readonly dialog = inject(MatDialog);
 
   /** Doctor name to open the booking form for straight away (from a department page). */

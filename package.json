@@ -8,7 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "server": "npm --prefix server run dev",
-    "server:install": "npm --prefix server install"
+    "server:install": "npm --prefix server install",
+    "test:e2e": "npm --prefix server run test:e2e",
+    "test:ui": "npm --prefix server run test:ui"
   },
   "private": true,
   "packageManager": "npm@12.2.0",
@@ -22,8 +24,9 @@
     "@angular/material": "^22.2.7",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@emailjs/browser": "5.0.3",
     "axios": "^1.21.1",
-    "jspdf": "^3.0.4",
+    "jspdf": "4.2.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

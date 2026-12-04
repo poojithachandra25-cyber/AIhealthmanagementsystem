@@ -1,0 +1,3 @@
+-- When clicked on 'Send message', use emailjs for sending the email.
+-- service ID: service_zle00nr
+-- template ID: template_aicclw8

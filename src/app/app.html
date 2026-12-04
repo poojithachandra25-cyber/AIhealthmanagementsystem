@@ -17,50 +17,29 @@
 
       <div class="nav-actions">
         @if (auth.user(); as user) {
-          <button mat-stroked-button class="user-button" [matMenuTriggerFor]="userMenu">
-            <mat-icon>account_circle</mat-icon>
-            <span class="user-name">{{ user.name }}</span>
-          </button>
-          <mat-menu #userMenu="matMenu" xPosition="before">
-            <div class="menu-header">
-              <strong>{{ user.name }}</strong>
-              <small>{{ user.role | titlecase }}</small>
-            </div>
-            <mat-divider />
-            <a mat-menu-item routerLink="/dashboard"><mat-icon>dashboard</mat-icon>Dashboard</a>
-            <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>Log out</button>
-          </mat-menu>
+          <!-- Menus load right after the page (see layout/site-menus); the placeholder looks the same. -->
+          @defer (on idle) {
+            <app-user-menu [user]="user" (logout)="logout()" />
+          } @placeholder {
+            <a class="nav-btn user-button" routerLink="/dashboard">
+              <mat-icon>account_circle</mat-icon>
+              <span class="user-name">{{ user.name }}</span>
+            </a>
+          }
         } @else {
-          <a mat-flat-button class="login-button" routerLink="/login">
+          <a class="nav-btn login-button" routerLink="/login">
             <mat-icon>login</mat-icon>
             Login
           </a>
         }
 
-        <button
-          mat-icon-button
-          class="menu-toggle"
-          [matMenuTriggerFor]="mobileMenu"
-          aria-label="Open navigation menu"
-        >
-          <mat-icon>menu</mat-icon>
-        </button>
-        <mat-menu #mobileMenu="matMenu" xPosition="before">
-          <a mat-menu-item routerLink="/"><mat-icon>home</mat-icon>Home</a>
-          <button mat-menu-item [matMenuTriggerFor]="mobileDeptMenu">
-            <mat-icon>apartment</mat-icon>Our Departments
-          </button>
-          <a mat-menu-item routerLink="/contact"><mat-icon>mail</mat-icon>Contact</a>
-        </mat-menu>
-        <mat-menu #mobileDeptMenu="matMenu">
-          <a mat-menu-item routerLink="/departments"><mat-icon>view_list</mat-icon>All departments</a>
-          <mat-divider />
-          @for (dept of departments; track dept.slug) {
-            <a mat-menu-item [routerLink]="['/departments', dept.slug]">
-              <mat-icon>{{ dept.icon }}</mat-icon>{{ dept.title }}
-            </a>
-          }
-        </mat-menu>
+        @defer (on idle) {
+          <app-mobile-menu />
+        } @placeholder {
+          <a class="nav-btn menu-toggle" routerLink="/departments" aria-label="Open navigation menu">
+            <mat-icon>menu</mat-icon>
+          </a>
+        }
       </div>
     </mat-toolbar>
   </div>
@@ -110,4 +89,6 @@
 }
 
 <!-- Website chatbot: floating on every page, including the dashboards. -->
-<app-chatbot />
+@defer (on idle) {
+  <app-chatbot />
+}

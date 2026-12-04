@@ -18,6 +18,7 @@ import { phoneValidator } from '../../../../core/validators';
 import { DAY_NAMES, fullDate, initialsOf, timeLabel } from '../../dashboard.data';
 import { DoctorAccount, doctorApi } from '../doctor.api';
 import { DoctorStore } from '../doctor.store';
+import { aiDoctorImage } from '../../../../core/doctor-avatar';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const { newPassword, confirmPassword } = group.value as Record<string, string>;
@@ -39,6 +40,8 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   styleUrl: './profile-view.scss',
 })
 export class DoctorProfileView implements OnInit {
+  /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
+  protected readonly aiImage = aiDoctorImage;
   private readonly auth = inject(AuthService);
   private readonly notify = inject(NotifyService);
   private readonly store = inject(DoctorStore);

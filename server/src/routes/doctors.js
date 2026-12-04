@@ -2,6 +2,7 @@ const express = require('express');
 const { pool } = require('../db');
 const { requireAuth } = require('../middleware/auth');
 const { GST_RATE } = require('../config');
+const { doctorImageSql } = require('../utils/doctor-photo');
 const { BOOKING_WINDOW_DAYS, inBookingWindow, doctorSlots } = require('../utils/schedule');
 
 const router = express.Router();
@@ -9,7 +10,7 @@ const router = express.Router();
 /** Every doctor with their department and weekly consulting hours. */
 router.get('/', requireAuth, async (_req, res) => {
   const [doctors] = await pool.query(`
-    SELECT d.id, d.name, d.title, d.experience_years AS experience, d.image_url AS image,
+    SELECT d.id, d.name, d.title, d.experience_years AS experience, ${doctorImageSql('d')} AS image,
            dep.slug AS departmentSlug, dep.name AS department,
            dep.accent_from AS accentFrom, dep.accent_to AS accentTo,
            dep.consultation_fee AS consultationFee, dep.emergency_fee AS emergencyFee

@@ -21,6 +21,8 @@ export interface RegisterPayload {
   phone?: string;
   password: string;
   role: Role;
+  /** Admin invite code; required when role is 'admin'. */
+  adminCode?: string;
 }
 
 interface AuthResponse {

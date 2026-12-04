@@ -1,8 +1,10 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { pool } = require('../db');
-const { ROLES } = require('../config');
+const crypto = require('crypto');
+const { ROLES, ADMIN_SIGNUP_CODE } = require('../config');
 const { requireAuth } = require('../middleware/auth');
+const { loginLimiter, registerLimiter, resetLimiter } = require('../middleware/rate-limit');
 const { signToken } = require('../utils/jwt');
 
 const router = express.Router();
@@ -27,9 +29,17 @@ const findByEmail = async (email) => {
   return rows[0];
 };
 
-// Self sign-up is open to all three roles (Specs/layout.md).
-// NOTE: open admin registration is a security risk outside a demo; gate it before production.
-router.post('/register', async (req, res) => {
+/** Constant-time comparison, so the code can't be guessed character by character from timing. */
+function adminCodeMatches(given) {
+  if (!ADMIN_SIGNUP_CODE || typeof given !== 'string') return false;
+  const a = crypto.createHash('sha256').update(given.trim()).digest();
+  const b = crypto.createHash('sha256').update(ADMIN_SIGNUP_CODE).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+// Self sign-up offers all three roles (Specs/layout.md). Admin accounts also need the admin
+// invite code (ADMIN_SIGNUP_CODE in server/.env); without it set, admin sign-up is closed.
+router.post('/register', registerLimiter, async (req, res) => {
   const { name, email, phone = '', password, role } = req.body ?? {};
   if (!name?.trim() || !email || !password || !role) {
     return res.status(400).json({ message: 'Name, email, password and role are required.' });
@@ -39,6 +49,14 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ message: 'Password must be at least 6 characters.' });
   }
   if (!ROLES.includes(role)) return res.status(400).json({ message: 'Unknown role.' });
+  if (role === 'admin' && !adminCodeMatches(req.body.adminCode)) {
+    return res.status(403).json({
+      code: 'ADMIN_CODE',
+      message: ADMIN_SIGNUP_CODE
+        ? 'The admin invite code is not correct.'
+        : 'Admin sign-up is closed. Ask an existing administrator for access.',
+    });
+  }
   if (await findByEmail(email)) {
     return res.status(409).json({ message: 'An account with this email already exists.' });
   }
@@ -101,7 +119,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const { email, password, role } = req.body ?? {};
   if (!email || !password || !role) {
     return res.status(400).json({ message: 'Email, password and role are required.' });
@@ -120,8 +138,8 @@ router.post('/login', async (req, res) => {
 
 // "Forgot password" flow: set a new password for a registered email + role.
 // NOTE: there is no email/OTP verification, so anyone who knows an account's email can reset it.
-// Add a verification step before using this outside a demo.
-router.post('/update-password', async (req, res) => {
+// resetLimiter slows guessing down; add a verification step before using this outside a demo.
+router.post('/update-password', resetLimiter, async (req, res) => {
   const { email, role, newPassword } = req.body ?? {};
   if (!email || !role || !newPassword) {
     return res.status(400).json({ message: 'Email, role and new password are required.' });

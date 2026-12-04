@@ -21,6 +21,7 @@ import {
   timeLabel,
   withGst,
 } from '../patient.api';
+import { aiDoctorImage } from '../../../../core/doctor-avatar';
 
 export interface BookDialogData {
   doctor: Doctor;
@@ -45,6 +46,8 @@ export interface BookDialogData {
   styleUrl: './book-dialog.scss',
 })
 export class BookDialog {
+  /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
+  protected readonly aiImage = aiDoctorImage;
   private readonly ref = inject(MatDialogRef<BookDialog>);
   private readonly data = inject<BookDialogData>(MAT_DIALOG_DATA);
 
@@ -73,6 +76,8 @@ export class BookDialog {
   protected readonly date = signal<Date | null>(null);
   protected readonly slots = signal<Slot[]>([]);
   protected readonly loadingSlots = signal(false);
+  /** Increments per slot request, so a slow answer for an earlier date can't overwrite the current one. */
+  private slotRequest = 0;
   protected readonly slotError = signal('');
   protected readonly time = signal<string | null>(null);
   protected readonly reason = signal('');
@@ -101,16 +106,21 @@ export class BookDialog {
     this.time.set(null);
     this.slots.set([]);
     this.slotError.set('');
-    if (!date) return;
+    const request = ++this.slotRequest;
+    if (!date) {
+      this.loadingSlots.set(false);
+      return;
+    }
 
     this.loadingSlots.set(true);
     try {
       const slots = await patientApi.slots(this.doctor.id, isoDate(date));
-      if (this.date() === date) this.slots.set(slots);
+      if (request === this.slotRequest) this.slots.set(slots);
     } catch (err) {
-      this.slotError.set(errorMessage(err));
+      if (request === this.slotRequest) this.slotError.set(errorMessage(err));
     } finally {
-      this.loadingSlots.set(false);
+      // Only the latest request may end the loading state; an older, slower answer is ignored.
+      if (request === this.slotRequest) this.loadingSlots.set(false);
     }
   }
 

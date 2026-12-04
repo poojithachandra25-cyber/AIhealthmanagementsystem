@@ -134,9 +134,9 @@
   <div class="dash-card" id="departments-overview">
     <div class="dash-card-head">
       <h2>Departments</h2>
-      <small>{{ departments.length }} active</small>
+      <small>{{ departments().length }} active</small>
     </div>
-    @for (d of departments; track d.slug) {
+    @for (d of departments(); track d.slug) {
       <div class="list-row dept" [style]="accentVars(d)">
         <span class="dept-icon"><mat-icon>{{ d.icon }}</mat-icon></span>
         <div>

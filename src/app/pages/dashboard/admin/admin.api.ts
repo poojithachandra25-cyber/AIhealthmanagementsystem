@@ -18,7 +18,12 @@ export interface AdminDoctor {
   registrationNo: string | null;
   email: string | null;
   intro: string;
-  image: string;
+  /** What the website shows: uploaded photo or photo URL; null = AI-generated image. */
+  image: string | null;
+  /** The photo URL the admin entered ('' if none). */
+  imageUrl: string;
+  /** True when the admin uploaded a photo file. */
+  hasPhoto: boolean;
   departmentId: number;
   department: string;
   departmentSlug: string;
@@ -39,8 +44,17 @@ export interface DoctorInput {
   registrationNo: string;
   email: string;
   intro?: string;
+  /** Photo URL; '' for none. A URL replaces an uploaded photo. */
   image?: string;
+  /** A new photo file (PNG/JPG/WebP, ≤ 2 MB). Replaces the URL. */
+  photo?: { mimeType: string; data: string };
+  /** Drop the uploaded photo (the website then shows the AI-generated image). */
+  removePhoto?: boolean;
 }
+
+/** Photo types and size the server accepts for doctors. */
+export const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 
 export interface AdminPatient {
   id: number;

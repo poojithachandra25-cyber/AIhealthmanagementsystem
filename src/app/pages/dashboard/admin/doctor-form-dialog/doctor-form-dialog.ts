@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -8,7 +9,16 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { errorMessage } from '../../../../core/api';
-import { AdminDepartment, AdminDoctor, adminApi } from '../admin.api';
+import { aiDoctorImage } from '../../../../core/doctor-avatar';
+import { fileToBase64 } from '../../../../core/files';
+import {
+  AdminDepartment,
+  AdminDoctor,
+  adminApi,
+  DoctorInput,
+  PHOTO_MAX_BYTES,
+  PHOTO_TYPES,
+} from '../admin.api';
 
 export interface DoctorFormData {
   departments: AdminDepartment[];
@@ -91,9 +101,37 @@ export interface DoctorFormData {
             <mat-label>Registration no.</mat-label>
             <input matInput formControlName="registrationNo" />
           </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Photo URL (optional)</mat-label>
-            <input matInput formControlName="image" placeholder="https://…" />
+          <div class="photo wide">
+            <img [src]="preview()" alt="" (error)="previewFailed.set(true)" />
+            <div class="photo-body">
+              <strong>Photo</strong>
+              <small>
+                @if (usesAiImage()) {
+                  <mat-icon>auto_awesome</mat-icon> No photo yet: the website shows this AI-generated image.
+                } @else if (upload()) {
+                  New photo: {{ upload()!.name }}
+                } @else {
+                  This photo is shown on the website.
+                }
+              </small>
+              <div class="photo-actions">
+                <input #picker type="file" hidden [accept]="photoTypes" (change)="pickPhoto(picker)" />
+                <button mat-stroked-button type="button" (click)="picker.click()">
+                  <mat-icon>upload</mat-icon> {{ usesAiImage() ? 'Upload photo' : 'Change photo' }}
+                </button>
+                @if (!usesAiImage()) {
+                  <button mat-button type="button" (click)="removePhoto()">
+                    <mat-icon>delete_outline</mat-icon> Remove
+                  </button>
+                }
+              </div>
+              @if (photoError()) { <small class="error" role="alert">{{ photoError() }}</small> }
+            </div>
+          </div>
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>…or a photo URL (optional)</mat-label>
+            <input matInput formControlName="image" placeholder="https://…" (input)="upload.set(null); previewFailed.set(false)" />
+            <mat-hint>PNG, JPG or WebP up to 2 MB. Leave both empty to use the AI-generated image.</mat-hint>
           </mat-form-field>
           <mat-form-field appearance="outline" class="wide">
             <mat-label>About (optional)</mat-label>
@@ -146,6 +184,42 @@ export interface DoctorFormData {
     mat-spinner {
       margin: 0 22px;
     }
+    .photo {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+
+      img {
+        flex-shrink: 0;
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--dash-bg);
+      }
+      small {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        color: var(--mp-muted);
+        font-size: 0.78rem;
+      }
+      mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+      }
+    }
+    .photo-body {
+      display: grid;
+      gap: 4px;
+    }
+    .photo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
   `,
 })
 export class DoctorFormDialog {
@@ -155,6 +229,15 @@ export class DoctorFormDialog {
 
   protected readonly saving = signal(false);
   protected readonly error = signal('');
+
+  // ---- Photo (Specs/departments.md): upload, URL, or the AI-generated image ----
+  protected readonly photoTypes = PHOTO_TYPES.join(',');
+  /** A photo file picked in this form (not saved yet). */
+  protected readonly upload = signal<{ name: string; mimeType: string; data: string } | null>(null);
+  /** The saved uploaded photo is being removed. */
+  private readonly dropSaved = signal(false);
+  protected readonly photoError = signal('');
+  protected readonly previewFailed = signal(false);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(120)]],
@@ -168,6 +251,28 @@ export class DoctorFormDialog {
     intro: [''],
   });
 
+  private readonly url = toSignal(this.form.controls.image.valueChanges, {
+    initialValue: this.data.doctor?.imageUrl ?? '',
+  });
+  private readonly hasSavedPhoto = computed(() => !!this.data.doctor?.hasPhoto && !this.dropSaved());
+
+  /** What the website will show after saving. */
+  private readonly photoSource = computed(() => {
+    const upload = this.upload();
+    if (upload) return `data:${upload.mimeType};base64,${upload.data}`;
+    const url = this.url().trim();
+    if (url) return url;
+    return this.hasSavedPhoto() ? this.data.doctor!.image : null;
+  });
+  protected readonly usesAiImage = computed(() => !this.photoSource() || this.previewFailed());
+  protected readonly preview = computed(() =>
+    this.usesAiImage() ? aiDoctorImage(this.nameValue().trim() || 'Doctor') : this.photoSource()!,
+  );
+  /** The AI image follows the name as it is typed (it is generated from the name). */
+  private readonly nameValue = toSignal(this.form.controls.name.valueChanges, {
+    initialValue: this.data.doctor?.name ?? '',
+  });
+
   constructor() {
     const d = this.data.doctor;
     if (d) {
@@ -179,10 +284,37 @@ export class DoctorFormDialog {
         experience: d.experience,
         qualifications: d.qualifications ?? '',
         registrationNo: d.registrationNo ?? '',
-        image: d.image ?? '',
+        image: d.imageUrl ?? '',
         intro: d.intro ?? '',
       });
     }
+  }
+
+  protected async pickPhoto(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.photoError.set('');
+    if (!PHOTO_TYPES.includes(file.type)) {
+      this.photoError.set('Choose a PNG, JPG or WebP image.');
+      return;
+    }
+    if (file.size > PHOTO_MAX_BYTES) {
+      this.photoError.set('The photo must be 2 MB or smaller.');
+      return;
+    }
+    this.upload.set({ name: file.name, mimeType: file.type, data: await fileToBase64(file) });
+    this.form.controls.image.setValue('');
+    this.previewFailed.set(false);
+  }
+
+  /** Back to the AI-generated image. */
+  protected removePhoto(): void {
+    this.upload.set(null);
+    this.dropSaved.set(true);
+    this.form.controls.image.setValue('');
+    this.previewFailed.set(false);
+    this.photoError.set('');
   }
 
   protected async save(): Promise<void> {
@@ -194,7 +326,14 @@ export class DoctorFormDialog {
     this.error.set('');
     try {
       const v = this.form.getRawValue();
-      const body = { ...v, experience: Number(v.experience) };
+      const upload = this.upload();
+      const body: DoctorInput = {
+        ...v,
+        image: v.image.trim(),
+        experience: Number(v.experience),
+        ...(upload ? { photo: { mimeType: upload.mimeType, data: upload.data } } : {}),
+        ...(this.dropSaved() && !upload ? { removePhoto: true } : {}),
+      };
       const d = this.data.doctor;
       this.ref.close(d ? await adminApi.updateDoctor(d.id, body) : await adminApi.addDoctor(body));
     } catch (err) {

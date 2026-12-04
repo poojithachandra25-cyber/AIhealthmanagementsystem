@@ -14,7 +14,7 @@
 @if (isOpen()) {
   <div class="panel" id="dept-panel">
     <div class="panel-grid">
-      @for (dept of departments; track dept.slug) {
+      @for (dept of departments(); track dept.slug) {
         <a class="item" [routerLink]="['/departments', dept.slug]" [style]="accentVars(dept)">
           <span class="item-icon"><mat-icon>{{ dept.icon }}</mat-icon></span>
           <span>

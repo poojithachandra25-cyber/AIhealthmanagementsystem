@@ -2,6 +2,7 @@
 // A doctor account works through the `doctors` row linked to it (doctors.user_id):
 // that is the row patients book against.
 const { pool } = require('../db');
+const { doctorImageSql } = require('./doctor-photo');
 
 const NOT_LINKED = {
   code: 'NOT_LINKED',
@@ -10,7 +11,7 @@ const NOT_LINKED = {
 
 async function profileFor(userId) {
   const [[profile]] = await pool.query(
-    `SELECT d.id, d.name, d.title, d.experience_years AS experience, d.image_url AS image,
+    `SELECT d.id, d.name, d.title, d.experience_years AS experience, ${doctorImageSql('d')} AS image,
             d.qualifications, d.registration_no AS registrationNo, d.intro,
             dep.name AS department, dep.slug AS departmentSlug,
             dep.accent_from AS accentFrom, dep.accent_to AS accentTo

@@ -114,7 +114,7 @@
                 @if (p.image && !photoFailed()) {
                   <img [src]="p.image" [alt]="p.name" (error)="photoFailed.set(true)" />
                 } @else {
-                  <span class="photo">{{ initials(p.name) }}</span>
+                  <img [src]="aiImage(p.name)" [alt]="'AI-generated image of ' + p.name" />
                 }
                 <div>
                   <span class="dept">{{ p.department }}</span>
