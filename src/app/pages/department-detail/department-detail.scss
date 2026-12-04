@@ -286,3 +286,10 @@ h1 {
     box-shadow: 0 30px 60px rgba(17, 31, 45, 0.22);
   }
 }
+
+.team-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mp-muted);
+}

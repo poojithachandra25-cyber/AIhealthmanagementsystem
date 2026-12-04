@@ -48,5 +48,9 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    title: 'MedPoint HMS | Page not found',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];

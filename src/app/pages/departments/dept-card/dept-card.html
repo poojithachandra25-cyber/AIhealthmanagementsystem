@@ -18,11 +18,11 @@
     <div class="dept-foot">
       <div class="team">
         <span class="avatars">
-          @for (doc of d.doctors; track doc.name) {
-            <img [src]="doc.image" [alt]="doc.name" loading="lazy" />
+          @for (doc of faces(); track doc.id) {
+            <img [src]="doctorImage(doc)" alt="" loading="lazy" (error)="photoFailed($event, doc.name)" />
           }
         </span>
-        <span>{{ d.doctors.length }} specialists</span>
+        <span>{{ d.doctors.length }} {{ d.doctors.length === 1 ? 'specialist' : 'specialists' }}</span>
       </div>
       <span class="go" aria-hidden="true"><mat-icon>arrow_forward</mat-icon></span>
     </div>

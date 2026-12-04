@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const { PORT, DB, JWT_SECRET } = require('./config');
 
 // Anyone who knows the JWT secret can mint tokens, so the built-in development value
@@ -14,16 +15,22 @@ if (JWT_SECRET === 'medpoint-dev-secret-change-me') {
 const { initDatabase } = require('./db');
 
 const app = express();
+// Standard security headers (also removes X-Powered-By). Doctor photos may be shown by a
+// frontend on another origin, hence the cross-origin resource policy.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: ['http://localhost:4200'] }));
 // Lab report uploads carry a base64 file (≤ 5 MB → ~6.7 MB of JSON); every other route keeps the small default.
 app.use('/api/records/uploads', express.json({ limit: '8mb' }));
 app.use(/^\/api\/doctor\/appointments\/\d+\/reports$/, express.json({ limit: '8mb' }));
+// Admin doctor saves may carry an uploaded photo (≤ 2 MB → ~2.7 MB of JSON).
+app.use(/^\/api\/admin\/doctors(\/\d+)?$/, express.json({ limit: '3mb' }));
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/contact', require('./routes/contact'));
 app.use('/api/stats', require('./routes/stats'));
+app.use('/api/departments', require('./routes/departments'));
 app.use('/api/doctors', require('./routes/doctors'));
 app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/records', require('./routes/records'));
@@ -36,6 +43,13 @@ app.use('/api/profile', require('./routes/profile'));
 
 app.use((_req, res) => res.status(404).json({ message: 'Not found.' }));
 app.use((err, _req, res, _next) => {
+  // Client mistakes caught by the JSON body parser are not server errors.
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'The request body is not valid JSON.' });
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'The request is too large.' });
+  }
   console.error(err);
   res.status(500).json({ message: 'Something went wrong on our side.' });
 });

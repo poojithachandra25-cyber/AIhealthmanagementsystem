@@ -4,6 +4,7 @@ const express = require('express');
 const { pool } = require('../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { BILL_SELECT, mapBill } = require('../utils/billing');
+const { doctorImageSql, validatePhoto } = require('../utils/doctor-photo');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('admin'));
@@ -20,7 +21,8 @@ router.get('/departments', async (_req, res) => {
 
 const DOCTOR_SELECT = `
   SELECT d.id, d.name, d.title, d.experience_years AS experience, d.qualifications,
-         d.registration_no AS registrationNo, d.email, d.intro, d.image_url AS image,
+         d.registration_no AS registrationNo, d.email, d.intro, ${doctorImageSql('d')} AS image,
+         d.image_url AS imageUrl, d.photo_data IS NOT NULL AS hasPhoto,
          dep.id AS departmentId, dep.name AS department, dep.slug AS departmentSlug,
          d.user_id AS userId, u.email AS accountEmail,
          (SELECT COUNT(*) FROM appointments a WHERE a.doctor_id = d.id) AS appointments,
@@ -35,6 +37,7 @@ const mapDoctor = (r) => ({
   appointments: num(r.appointments),
   days: r.days ? String(r.days).split(',').map(Number) : [],
   hasAccount: !!r.userId,
+  hasPhoto: !!r.hasPhoto,
 });
 
 async function findDoctor(id) {
@@ -73,6 +76,17 @@ async function validateDoctor(body, existing = null) {
   if (v.intro.length > 1000) return { error: 'Keep the introduction under 1000 characters.' };
   if (v.image && !/^https?:\/\/\S+$/.test(v.image)) return { error: 'The photo must be an http(s) URL, or leave it empty.' };
 
+  // Photo: an upload replaces any URL, a URL replaces any upload, and removePhoto drops the
+  // upload. With neither, the website shows an AI-generated doctor illustration.
+  v.photo = null;
+  if (body.photo) {
+    const photo = validatePhoto(body.photo);
+    if (photo.error) return { error: photo.error };
+    v.photo = photo.value;
+    v.image = '';
+  }
+  v.clearPhoto = !v.photo && (!!v.image || body.removePhoto === true);
+
   const [[dept]] = await pool.query('SELECT id, name FROM departments WHERE id = ?', [v.departmentId]);
   if (!dept) return { error: 'Choose a department.' };
   v.departmentName = dept.name;
@@ -108,9 +122,13 @@ router.post('/doctors', async (req, res) => {
   try {
     await conn.beginTransaction();
     const [result] = await conn.query(
-      `INSERT INTO doctors (department_id, name, title, experience_years, qualifications, registration_no, email, intro, image_url)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [v.departmentId, v.name, v.title, v.experience, v.qualifications || null, v.registrationNo || null, v.email, v.intro, v.image],
+      `INSERT INTO doctors (department_id, name, title, experience_years, qualifications, registration_no, email,
+                            intro, image_url, photo_mime, photo_data, photo_updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${v.photo ? 'NOW()' : 'NULL'})`,
+      [
+        v.departmentId, v.name, v.title, v.experience, v.qualifications || null, v.registrationNo || null,
+        v.email, v.intro, v.image, v.photo?.mime ?? null, v.photo?.buffer ?? null,
+      ],
     );
     await conn.query(
       'INSERT INTO doctor_availability (doctor_id, day_of_week, start_time, end_time) VALUES ?',
@@ -140,8 +158,20 @@ router.put('/doctors/:id', async (req, res) => {
       `UPDATE doctors SET department_id = ?, name = ?, title = ?, experience_years = ?, qualifications = ?,
               registration_no = ?, email = ?, intro = ?, image_url = ?
         WHERE id = ?`,
-      [v.departmentId, v.name, v.title, v.experience, v.qualifications || null, v.registrationNo || null, v.email, v.intro, v.image || existing.image, existing.id],
+      [v.departmentId, v.name, v.title, v.experience, v.qualifications || null, v.registrationNo || null, v.email, v.intro, v.image, existing.id],
     );
+    if (v.photo) {
+      await conn.query('UPDATE doctors SET photo_mime = ?, photo_data = ?, photo_updated_at = NOW() WHERE id = ?', [
+        v.photo.mime,
+        v.photo.buffer,
+        existing.id,
+      ]);
+    } else if (v.clearPhoto) {
+      await conn.query(
+        'UPDATE doctors SET photo_mime = NULL, photo_data = NULL, photo_updated_at = NULL WHERE id = ?',
+        [existing.id],
+      );
+    }
     if (existing.userId) {
       await conn.query('UPDATE users SET email = ?, specialization = ? WHERE id = ?', [
         v.email,

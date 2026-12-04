@@ -321,7 +321,11 @@ body {
 }
 
 .dash-table-wrap {
+  // position: relative makes this the containing block for absolutely positioned bits inside
+  // the table (e.g. .sr-only header labels), so they scroll with it instead of widening the page.
+  position: relative;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .dash-table {
@@ -514,5 +518,106 @@ video {
   .dash-card,
   .info-card {
     border: 1px solid CanvasText;
+  }
+}
+
+// ---- Site navbar buttons and menus (app.html + layout/site-menus, which load deferred) ----
+// Plain CSS buttons (not mat-button) keep Material's button code out of the first download.
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mat-sys-primary, var(--mp-blue-deep));
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+  &:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--mp-blue) 45%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+.login-button {
+  min-width: 120px;
+  background: var(--mat-sys-primary, var(--mp-blue-deep));
+  color: var(--mat-sys-on-primary, #fff);
+
+  &:hover {
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--mp-blue) 35%, transparent);
+  }
+}
+
+.user-button {
+  border-color: var(--mat-sys-outline-variant, #c4cdd8);
+
+  &:hover {
+    background: color-mix(in srgb, var(--mp-blue) 8%, transparent);
+  }
+}
+
+.menu-toggle.nav-btn {
+  width: 44px;
+  padding: 0;
+
+  &:hover {
+    background: color-mix(in srgb, var(--mp-blue) 8%, transparent);
+  }
+  mat-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+  }
+}
+
+.user-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-header {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+
+  small {
+    color: var(--mp-muted);
+  }
+}
+
+.menu-toggle {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 700px) {
+  .user-name {
+    display: none;
   }
 }

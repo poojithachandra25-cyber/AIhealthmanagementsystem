@@ -97,6 +97,11 @@ const ADDED_COLUMNS = [
   ['medical_records', 'file_mime', 'VARCHAR(60) NULL AFTER file_name'],
   ['medical_records', 'file_size', 'INT UNSIGNED NULL AFTER file_mime'],
   ['medical_records', 'file_data', 'LONGBLOB NULL AFTER file_size'],
+  // Doctor photo the admin uploads (PNG/JPG/WebP, ≤ 2 MB). Without a photo or image_url the
+  // website shows an AI-generated doctor illustration.
+  ['doctors', 'photo_mime', 'VARCHAR(30) NULL AFTER image_url'],
+  ['doctors', 'photo_data', 'MEDIUMBLOB NULL AFTER photo_mime'],
+  ['doctors', 'photo_updated_at', 'TIMESTAMP NULL DEFAULT NULL AFTER photo_data'],
 ];
 
 async function migrate() {

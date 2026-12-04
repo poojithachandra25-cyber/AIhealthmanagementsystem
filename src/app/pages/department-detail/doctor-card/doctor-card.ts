@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { Doctor, doctorProfile } from '../../../core/departments.data';
+import { aiDoctorImage } from '../../../core/doctor-avatar';
 
 /** Professional doctor profile card with a "Book an Appointment" action. */
 @Component({
@@ -16,14 +17,15 @@ export class DoctorCard {
   readonly department = input.required<string>();
 
   protected readonly profile = computed(() => doctorProfile(this.doctor()));
-  protected readonly imageFailed = signal(false);
+  private readonly photoFailed = signal(false);
 
-  protected readonly initials = computed(() =>
-    this.doctor()
-      .name.replace(/^Dr\.\s*/, '')
-      .split(' ')
-      .map((part) => part[0])
-      .join('')
-      .slice(0, 2),
+  /** True when the doctor has no usable photo and the AI-generated image is shown instead. */
+  protected readonly usesAiImage = computed(() => !this.doctor().image || this.photoFailed());
+  protected readonly photo = computed(() =>
+    this.usesAiImage() ? aiDoctorImage(this.doctor().name) : this.doctor().image!,
   );
+
+  protected onPhotoError(): void {
+    this.photoFailed.set(true);
+  }
 }

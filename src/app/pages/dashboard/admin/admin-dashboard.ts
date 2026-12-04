@@ -1,7 +1,8 @@
-import { Component, computed, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { api } from '../../../core/api';
-import { accentVars, DEPARTMENTS } from '../../../core/departments.data';
+import { accentVars } from '../../../core/departments.data';
+import { DepartmentsStore } from '../../../core/departments.store';
 import { fullDate, SAMPLE_MONTHLY, shortDate } from '../dashboard.data';
 import { ApptChart, MonthBucket } from './appt-chart';
 import { AdminDoctorsView } from './doctors-view/doctors-view';
@@ -51,7 +52,7 @@ export class AdminDashboard implements OnInit {
 
   protected readonly stats = signal<AdminStats | null>(null);
   protected readonly failed = signal(false);
-  protected readonly departments = DEPARTMENTS;
+  protected readonly departments = inject(DepartmentsStore).departments;
   protected readonly accentVars = accentVars;
   protected readonly weekdays = WEEKDAYS;
   protected readonly spark = SPARK;

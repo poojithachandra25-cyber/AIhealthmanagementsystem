@@ -50,3 +50,6 @@ Thumbs.db
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# UI test screenshots and results (npm run test:ui)
+server/test/ui-output/

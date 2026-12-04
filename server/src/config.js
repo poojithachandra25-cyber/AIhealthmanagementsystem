@@ -13,6 +13,8 @@ module.exports = {
   JWT_SECRET: required('JWT_SECRET'),
   JWT_EXPIRES_IN: '8h',
   ROLES: ['patient', 'doctor', 'admin'],
+  /** Invite code required to sign up as Admin. Empty = admin sign-up is closed. */
+  ADMIN_SIGNUP_CODE: (process.env.ADMIN_SIGNUP_CODE ?? '').trim(),
   /** GST added to every consultation bill, in percent. */
   GST_RATE: Number(process.env.GST_RATE ?? 18),
   // Non-secret defaults from Projectscope.md; override with env vars elsewhere.

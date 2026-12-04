@@ -1,14 +1,15 @@
 <article class="card">
   <div class="photo">
-    @if (imageFailed()) {
-      <span class="fallback">{{ initials() }}</span>
-    } @else {
-      <img
-        [src]="doctor().image"
-        [alt]="'Portrait of ' + doctor().name"
-        loading="lazy"
-        (error)="imageFailed.set(true)"
-      />
+    <img
+      [src]="photo()"
+      [alt]="(usesAiImage() ? 'AI-generated illustration of ' : 'Portrait of ') + doctor().name"
+      loading="lazy"
+      (error)="onPhotoError()"
+    />
+    @if (usesAiImage()) {
+      <span class="ai-tag" title="AI-generated image. A real photo will appear once it is added.">
+        <mat-icon>auto_awesome</mat-icon>AI image
+      </span>
     }
     <span class="verified" title="Verified specialist"><mat-icon>verified</mat-icon></span>
   </div>

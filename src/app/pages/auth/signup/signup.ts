@@ -58,6 +58,8 @@ export class Signup {
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required],
       terms: [false, Validators.requiredTrue],
+      /** Only required (and enabled) when signing up as Admin. */
+      adminCode: [{ value: '', disabled: true }, Validators.required],
     },
     { validators: passwordsMatch },
   );
@@ -68,6 +70,10 @@ export class Signup {
    */
   protected selectRole(role: Role): void {
     this.role.set(role);
+    // Admin accounts need the invite code; for other roles the field is off and not validated.
+    const code = this.form.controls.adminCode;
+    if (role === 'admin') code.enable();
+    else code.disable();
   }
 
   protected async submit(): Promise<void> {
@@ -75,7 +81,7 @@ export class Signup {
       this.form.markAllAsTouched();
       return;
     }
-    const { name, email, phone, password } = this.form.getRawValue();
+    const { name, email, phone, password, adminCode } = this.form.getRawValue();
     this.loading.set(true);
     try {
       const user = await this.auth.register({
@@ -84,6 +90,7 @@ export class Signup {
         phone,
         password,
         role: this.role(),
+        ...(this.role() === 'admin' ? { adminCode: adminCode.trim() } : {}),
       });
       this.notify.success(`Account created. Welcome, ${user.name}!`);
       this.router.navigateByUrl('/dashboard');

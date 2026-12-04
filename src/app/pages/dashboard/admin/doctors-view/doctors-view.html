@@ -50,7 +50,7 @@
                     @if (d.image && !brokenPhotos().has(d.id)) {
                       <img [src]="d.image" [alt]="d.name" loading="lazy" (error)="photoFailed(d.id)" />
                     } @else {
-                      <span class="photo">{{ initials(d.name) }}</span>
+                      <img [src]="aiImage(d.name)" [alt]="'AI-generated image of ' + d.name" title="AI-generated image (no photo yet)" />
                     }
                     <div>
                       <strong>{{ d.name }}</strong>

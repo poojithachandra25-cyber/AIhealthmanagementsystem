@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
-import { DEPARTMENTS } from './core/departments.data';
+import { DEPARTMENT_FALLBACK as DEPARTMENTS } from './core/departments.data';
 
 describe('App', () => {
   beforeEach(async () => {

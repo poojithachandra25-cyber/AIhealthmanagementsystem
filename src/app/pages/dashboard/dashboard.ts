@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, Role } from '../../core/auth.service';
-import { DEPARTMENTS } from '../../core/departments.data';
+import { DepartmentsStore } from '../../core/departments.store';
 import { NotifyService } from '../../core/notify.service';
 import { AdminDashboard } from './admin/admin-dashboard';
 import { NAV, NavItem } from './dashboard.data';
@@ -27,6 +27,7 @@ export class Dashboard {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
+  private readonly departments = inject(DepartmentsStore);
 
   /**
    * Query params. Patients: ?view= picks the side-menu view (book, myappointments, records,
@@ -119,7 +120,7 @@ export class Dashboard {
   protected search(term: string): void {
     const q = term.trim().toLowerCase();
     if (!q) return;
-    const dept = DEPARTMENTS.find(
+    const dept = this.departments.departments().find(
       (d) => d.title.toLowerCase().includes(q) || d.doctors.some((doc) => doc.name.toLowerCase().includes(q)),
     );
     if (dept) this.router.navigate(['/departments', dept.slug]);

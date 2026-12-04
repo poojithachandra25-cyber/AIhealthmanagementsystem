@@ -1,10 +1,15 @@
+// Department types and the built-in department details. Doctors are NOT listed here: they
+// come live from the database through GET /api/departments (see departments.store.ts), so
+// doctors the admin adds or edits appear on the website straight away (Specs/departments.md).
+
 export interface Doctor {
+  id: number;
   name: string;
   title: string;
   experience: number;
   intro: string;
-  /** Placeholder portrait; swap for real staff photos in `public/`. */
-  image: string;
+  /** Uploaded photo or photo URL; null means "show the AI-generated doctor image". */
+  image: string | null;
 }
 
 export interface Department {
@@ -21,11 +26,11 @@ export interface Department {
   doctors: Doctor[];
 }
 
-const portrait = (gender: 'men' | 'women', n: number) =>
-  `https://randomuser.me/api/portraits/${gender}/${n}.jpg`;
-
-/** Single source of department and doctor data for the navbar, list and detail pages. */
-export const DEPARTMENTS: Department[] = [
+/**
+ * Department details shown before the API answers (and if it can't be reached). The live
+ * list from the API replaces them; `highlights` exist only here, so they are kept by slug.
+ */
+export const DEPARTMENT_FALLBACK: Department[] = [
   {
     slug: 'cardiology',
     icon: 'favorite',
@@ -41,11 +46,7 @@ export const DEPARTMENTS: Department[] = [
       { value: '24/7', label: 'Cardiac ICU' },
       { value: '5k+', label: 'Hearts treated yearly' },
     ],
-    doctors: [
-      { name: 'Dr. Michael Kim', title: 'Head of Cardiology', experience: 20, intro: 'Interventional cardiologist with extensive experience in angioplasty and complex coronary care. Leads our cath lab and structural heart program.', image: portrait('men', 52) },
-      { name: 'Dr. Sarah Lee', title: 'Senior Cardiologist', experience: 14, intro: 'Specializes in heart failure management and preventive cardiology for high-risk patients, with a focus on long-term lifestyle care.', image: portrait('women', 65) },
-      { name: 'Dr. Ravi Menon', title: 'Electrophysiologist', experience: 9, intro: 'Diagnoses and treats heart rhythm disorders, including pacemaker implantation and catheter ablation procedures.', image: portrait('men', 75) },
-    ],
+    doctors: [],
   },
   {
     slug: 'neurology',
@@ -62,11 +63,7 @@ export const DEPARTMENTS: Department[] = [
       { value: '3T', label: 'MRI imaging' },
       { value: '2k+', label: 'Patients yearly' },
     ],
-    doctors: [
-      { name: 'Dr. James Okafor', title: 'Head of Neurology', experience: 18, intro: 'Leads our stroke unit and focuses on fast diagnosis and recovery planning after neurological events.', image: portrait('men', 85) },
-      { name: 'Dr. Elena Petrova', title: 'Neurologist', experience: 12, intro: 'Treats epilepsy, migraines and movement disorders with personalized long-term care plans for every patient.', image: portrait('women', 68) },
-      { name: 'Dr. Hannah Cole', title: 'Neurophysiologist', experience: 7, intro: 'Performs EEG and nerve conduction studies to pinpoint the cause of neurological symptoms quickly and accurately.', image: portrait('women', 26) },
-    ],
+    doctors: [],
   },
   {
     slug: 'orthopedics',
@@ -83,11 +80,7 @@ export const DEPARTMENTS: Department[] = [
       { value: '2 days', label: 'Avg. recovery stay' },
       { value: '96%', label: 'Mobility restored' },
     ],
-    doctors: [
-      { name: 'Dr. Robert Hayes', title: 'Orthopedic Surgeon', experience: 19, intro: 'Performs hip and knee replacements with a focus on faster recovery and long-term mobility.', image: portrait('men', 60) },
-      { name: 'Dr. Nina Kowalski', title: 'Sports Medicine', experience: 10, intro: 'Helps athletes and active people recover from injuries and get back to doing what they love.', image: portrait('women', 12) },
-      { name: 'Dr. Arjun Patel', title: 'Spine Specialist', experience: 13, intro: 'Treats back and neck conditions using both surgical and non-surgical approaches tailored to each patient.', image: portrait('men', 67) },
-    ],
+    doctors: [],
   },
   {
     slug: 'pediatrics',
@@ -104,11 +97,7 @@ export const DEPARTMENTS: Department[] = [
       { value: 'Level III', label: 'Neonatal ICU' },
       { value: '4.9★', label: 'Parent rating' },
     ],
-    doctors: [
-      { name: 'Dr. Grace Thompson', title: 'Head of Pediatrics', experience: 15, intro: 'Known for her gentle manner with young patients and her expertise in childhood development.', image: portrait('women', 50) },
-      { name: 'Dr. Omar Haddad', title: 'Pediatrician', experience: 9, intro: 'Cares for children from newborns to teens, with a special interest in asthma and allergies.', image: portrait('men', 41) },
-      { name: 'Dr. Laura Silva', title: 'Neonatologist', experience: 11, intro: 'Specializes in the care of newborns, including premature babies in our neonatal intensive care unit.', image: portrait('women', 57) },
-    ],
+    doctors: [],
   },
   {
     slug: 'emergency',
@@ -125,11 +114,7 @@ export const DEPARTMENTS: Department[] = [
       { value: '24/7', label: 'Trauma team' },
       { value: '15', label: 'Ambulances' },
     ],
-    doctors: [
-      { name: 'Dr. Daniel Reyes', title: 'Head of Emergency Medicine', experience: 16, intro: 'Leads our trauma team and specializes in rapid assessment and stabilization of critically injured patients.', image: portrait('men', 32) },
-      { name: 'Dr. Aisha Bello', title: 'Critical Care Specialist', experience: 11, intro: 'Focuses on intensive care for severe infections, respiratory failure and post-surgical recovery.', image: portrait('women', 44) },
-      { name: 'Dr. Tom Hughes', title: 'Emergency Physician', experience: 8, intro: 'Handles acute illness and injury with a calm, patient-first approach in high-pressure moments.', image: portrait('men', 46) },
-    ],
+    doctors: [],
   },
   {
     slug: 'general-medicine',
@@ -146,15 +131,9 @@ export const DEPARTMENTS: Department[] = [
       { value: 'Same day', label: 'Appointments' },
       { value: '4.8★', label: 'Patient rating' },
     ],
-    doctors: [
-      { name: 'Dr. Anita Rao', title: 'Chief Medical Officer', experience: 22, intro: 'Internal medicine physician who oversees clinical quality and cares for patients with complex conditions.', image: portrait('women', 79) },
-      { name: 'Dr. Lucas Martin', title: 'Family Physician', experience: 10, intro: 'Provides everyday care for the whole family, from routine checkups to managing diabetes and hypertension.', image: portrait('men', 22) },
-      { name: 'Dr. Mei Chen', title: 'Internal Medicine', experience: 6, intro: 'Focuses on preventive care and helping patients build healthy, sustainable habits.', image: portrait('women', 33) },
-    ],
+    doctors: [],
   },
 ];
-
-export const findDepartment = (slug: string) => DEPARTMENTS.find((d) => d.slug === slug);
 
 /** CSS custom properties for a department's accent, for use with `[style]`. */
 export const accentVars = (d: Department) => ({ '--accent-1': d.accent[0], '--accent-2': d.accent[1] });

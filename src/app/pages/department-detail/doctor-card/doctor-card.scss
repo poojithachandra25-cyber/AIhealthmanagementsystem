@@ -47,13 +47,25 @@
   }
 }
 
-.fallback {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  color: #183d69;
-  font-size: 3.2rem;
-  font-weight: 800;
+.ai-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 31, 51, 0.72);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
 }
 
 .verified {

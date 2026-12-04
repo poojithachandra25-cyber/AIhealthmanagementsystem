@@ -1,0 +1,4 @@
+-- When the admin adds or modifies the doctor data, the changes should be reflected in the departments page.
+-- For each departments, the doctors data should be dynamic it should be come from admin.
+-- Even the doctor is not sign-up it should show in the departments page.
+-- Also if the image of doctor is not available show AI- generated doctor image. If provided change it,

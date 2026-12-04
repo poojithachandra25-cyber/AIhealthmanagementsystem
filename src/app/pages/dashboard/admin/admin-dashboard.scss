@@ -1,5 +1,7 @@
 :host {
   display: grid;
+  // A shrinkable column: wide tables scroll inside their card instead of widening the page.
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 

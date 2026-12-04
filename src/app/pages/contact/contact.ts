@@ -1,11 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal, viewChild } from '@angular/core';
+import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { api, errorMessage } from '../../core/api';
+import { emailErrorText, sendContactEmail } from '../../core/contact-mail';
 import { NotifyService } from '../../core/notify.service';
 
 @Component({
@@ -23,6 +24,7 @@ import { NotifyService } from '../../core/notify.service';
 })
 export class Contact {
   private readonly notify = inject(NotifyService);
+  private readonly formDirective = viewChild(FormGroupDirective);
 
   protected readonly sending = signal(false);
 
@@ -39,24 +41,47 @@ export class Contact {
   ];
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    subject: [''],
-    message: ['', [Validators.required, Validators.minLength(10)]],
+    name: ['', [Validators.required, Validators.maxLength(120)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(190)]],
+    subject: ['', Validators.maxLength(200)],
+    message: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(5000)]],
   });
 
+  /**
+   * "Send message" (Specs/contact.md): emails the message through EmailJS and keeps a copy in
+   * the database, so no message is lost if one of the two fails.
+   */
   protected async submit(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
+    const message = this.form.getRawValue();
     this.sending.set(true);
     try {
-      const { data } = await api.post<{ message: string }>('/contact', this.form.getRawValue());
-      this.notify.success(data.message);
-      this.form.reset();
-    } catch (err) {
-      this.notify.error(errorMessage(err));
+      const [mail, saved] = await Promise.allSettled([
+        sendContactEmail(message),
+        api.post<{ message: string }>('/contact', message),
+      ]);
+
+      if (mail.status === 'fulfilled' && mail.value) {
+        this.notify.success(`Thanks, ${message.name.trim()}! Your message has been sent. We'll reply to ${message.email.trim()}.`);
+      } else if (mail.status === 'rejected') {
+        this.notify.error(
+          saved.status === 'fulfilled'
+            ? `${emailErrorText(mail.reason)} Your message was saved and our team will still see it.`
+            : emailErrorText(mail.reason),
+        );
+        if (saved.status === 'rejected') return; // keep what they typed so they can retry
+      } else if (saved.status === 'fulfilled') {
+        // No EmailJS Public Key configured yet: the message is stored for the team.
+        this.notify.success(saved.value.data.message);
+      } else {
+        this.notify.error(errorMessage(saved.reason));
+        return;
+      }
+      // resetForm() also clears the "submitted" state, so the empty fields don't show errors.
+      this.formDirective()?.resetForm();
     } finally {
       this.sending.set(false);
     }

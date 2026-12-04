@@ -10,6 +10,7 @@ import { hasStarted, isOpen, patientMeta } from './doctor.api';
 import { DoctorStore } from './doctor.store';
 import { DoctorPatientsView } from './patients-view/patients-view';
 import { DoctorProfileView } from './profile-view/profile-view';
+import { aiDoctorImage } from '../../../core/doctor-avatar';
 
 /** Views reachable from the doctor side menu, as `/dashboard?view=…`. */
 const VIEWS = ['myappointments', 'patients', 'availability', 'profile'] as const;
@@ -31,6 +32,8 @@ type DoctorView = 'overview' | (typeof VIEWS)[number];
   styleUrl: './doctor-dashboard.scss',
 })
 export class DoctorDashboard implements OnInit {
+  /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
+  protected readonly aiImage = aiDoctorImage;
   private readonly auth = inject(AuthService);
   protected readonly store = inject(DoctorStore);
 

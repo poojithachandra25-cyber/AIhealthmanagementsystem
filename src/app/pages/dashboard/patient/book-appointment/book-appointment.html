@@ -46,7 +46,7 @@
           @if (doc.image && !brokenPhotos().has(doc.id)) {
             <img [src]="doc.image" [alt]="doc.name" loading="lazy" (error)="photoFailed(doc.id)" />
           } @else {
-            <span class="photo">{{ initialsOf(doc.name) }}</span>
+            <img [src]="aiImage(doc.name)" [alt]="'AI-generated image of ' + doc.name" />
           }
           <div>
             <span class="dept">{{ doc.department }}</span>

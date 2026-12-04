@@ -2,7 +2,7 @@
   @if (doctor.image && !photoFailed()) {
     <img [src]="doctor.image" [alt]="doctor.name" (error)="photoFailed.set(true)" />
   } @else {
-    <span class="initials">{{ initials }}</span>
+    <img [src]="aiImage(doctor.name)" [alt]="'AI-generated image of ' + doctor.name" />
   }
   <div>
     <h2 mat-dialog-title>Book with {{ doctor.name }}</h2>

@@ -94,35 +94,9 @@ main {
   gap: 8px;
 }
 
-.login-button,
-.user-button {
-  border-radius: 999px;
-  font-weight: 700;
-}
 
 .login-button {
   min-width: 120px;
-}
-
-.user-name {
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.menu-header {
-  display: flex;
-  flex-direction: column;
-  padding: 12px 16px;
-
-  small {
-    color: var(--mp-muted);
-  }
-}
-
-.menu-toggle {
-  display: none;
 }
 
 .site-footer {
@@ -197,10 +171,6 @@ main {
   .nav-menu {
     display: none;
   }
-
-  .menu-toggle {
-    display: inline-flex;
-  }
 }
 
 @media (max-width: 700px) {
@@ -210,10 +180,6 @@ main {
 
   .brand-name {
     font-size: 1.4rem;
-  }
-
-  .user-name {
-    display: none;
   }
 
   .footer-links {

@@ -3,6 +3,7 @@ const { pool } = require('../db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { BOOKING_WINDOW_DAYS, inBookingWindow, isPast, doctorSlots } = require('../utils/schedule');
 const { createBill, settleOnCancel } = require('../utils/billing');
+const { doctorImageSql } = require('../utils/doctor-photo');
 
 const router = express.Router();
 const TYPES = ['regular', 'emergency'];
@@ -11,7 +12,7 @@ const APPOINTMENT_COLUMNS = `
   a.id, DATE_FORMAT(a.appointment_date, '%Y-%m-%d') AS date,
   TIME_FORMAT(a.appointment_time, '%H:%i') AS time,
   a.appointment_type AS type, a.status, a.reason, a.created_at AS createdAt,
-  d.id AS doctorId, d.name AS doctor, d.title AS doctorTitle, d.image_url AS doctorImage,
+  d.id AS doctorId, d.name AS doctor, d.title AS doctorTitle, ${doctorImageSql('d')} AS doctorImage,
   dep.name AS department, dep.slug AS departmentSlug,
   b.id AS billId, b.status AS billStatus, b.total AS billTotal`;
 

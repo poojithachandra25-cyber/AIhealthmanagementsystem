@@ -18,6 +18,8 @@ const MUTED = '#64748b';
 const LINE = '#e2e8f0';
 const PAGE_W = 210;
 const M = 18; // page margin, mm
+/** Lowest y for body text; the footer rule sits at 278 mm. */
+const BODY_BOTTOM = 266;
 
 const inr = (n: number) =>
   `INR ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -60,8 +62,19 @@ function footer(doc: jsPDF, note: string): void {
 
 const visitWhen = (date: string, time: string) => `${fullDate(fromIso(date))}, ${timeLabel(time)}`;
 
+/** A built PDF and the file name to save it under. */
+export interface BuiltPdf {
+  doc: jsPDF;
+  fileName: string;
+}
+
 /** Tax invoice for one bill, showing its payment status. */
 export async function downloadInvoice(bill: Bill, patientId: number): Promise<void> {
+  const { doc, fileName } = await buildInvoice(bill, patientId);
+  doc.save(fileName);
+}
+
+export async function buildInvoice(bill: Bill, patientId: number): Promise<BuiltPdf> {
   const doc = await newDoc();
   const issued = fullDate(new Date(bill.createdAt.replace(' ', 'T')));
   header(doc, 'TAX INVOICE', `${bill.invoiceNo}  ·  Issued ${issued}`);
@@ -125,11 +138,16 @@ export async function downloadInvoice(bill: Bill, patientId: number): Promise<vo
     doc,
     'Computer-generated invoice. Payments are processed by a demo gateway: no real money is charged.',
   );
-  doc.save(`MedPoint-Invoice-${bill.invoiceNo}.pdf`);
+  return { doc, fileName: `MedPoint-Invoice-${bill.invoiceNo}.pdf` };
 }
 
 /** A prescription or lab report written by the doctor. */
 export async function downloadRecord(record: MedicalRecord, patient: PatientInfo): Promise<void> {
+  const { doc, fileName } = await buildRecord(record, patient);
+  doc.save(fileName);
+}
+
+export async function buildRecord(record: MedicalRecord, patient: PatientInfo): Promise<BuiltPdf> {
   const doc = await newDoc();
   const kind = RECORD_META[record.type].label;
   header(doc, kind.toUpperCase(), `Record #${record.id}  ·  ${fullDate(fromIso(record.date))}`);
@@ -153,15 +171,29 @@ export async function downloadRecord(record: MedicalRecord, patient: PatientInfo
   }
   doc.setTextColor(INK).setFont('helvetica', 'bold').setFontSize(14).text(record.title, M, y);
   y += 8;
+  const note = `Issued through the MedPoint patient portal on ${fullDate(new Date())}.`;
+  // Long records continue on new pages instead of running past the footer.
+  const newPage = () => {
+    footer(doc, note);
+    doc.addPage();
+    header(doc, kind.toUpperCase(), `Record #${record.id} (continued)`);
+    doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor('#334155');
+    return 48;
+  };
   doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor('#334155');
-  const body = doc.splitTextToSize(record.details || 'No further details were recorded.', PAGE_W - 2 * M);
-  doc.text(body, M, y);
-  y += body.length * 5.5 + 24;
-
+  const lines: string[] = doc.splitTextToSize(record.details || 'No further details were recorded.', PAGE_W - 2 * M);
+  for (const line of lines) {
+    if (y > BODY_BOTTOM) y = newPage();
+    doc.text(line, M, y);
+    y += 5.5;
+  }
+  // Signature line, kept on the page with room above the footer.
+  y += 18;
+  if (y + 6 > BODY_BOTTOM + 8) y = newPage() + 18;
   doc.setDrawColor(MUTED).line(PAGE_W - M - 60, y, PAGE_W - M, y);
   doc.setTextColor(MUTED).setFontSize(9).text(record.doctor, PAGE_W - M, y + 5, { align: 'right' });
 
-  footer(doc, `Issued through the MedPoint patient portal on ${fullDate(new Date())}.`);
+  footer(doc, note);
   const slug = record.type === 'prescription' ? 'Prescription' : 'Lab-Report';
-  doc.save(`MedPoint-${slug}-${record.date}-${record.id}.pdf`);
+  return { doc, fileName: `MedPoint-${slug}-${record.date}-${record.id}.pdf` };
 }
