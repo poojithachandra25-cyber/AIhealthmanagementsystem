@@ -15,10 +15,18 @@ if (JWT_SECRET === 'medpoint-dev-secret-change-me') {
 const { initDatabase } = require('./db');
 
 const app = express();
+// Behind Nginx in production: trust one proxy hop so req.ip (used by the rate limiters)
+// is the visitor's address, not 127.0.0.1. Set TRUST_PROXY=1 in server/.env on the server.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
 // Standard security headers (also removes X-Powered-By). Doctor photos may be shown by a
 // frontend on another origin, hence the cross-origin resource policy.
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: ['http://localhost:4200'] }));
+// Extra allowed origins, comma-separated (CORS_ORIGINS). In production Nginx serves the site
+// and the API from the same domain, so no cross-origin calls are needed.
+const corsOrigins = ['http://localhost:4200', ...(process.env.CORS_ORIGINS || '').split(',')]
+  .map((o) => o.trim())
+  .filter(Boolean);
+app.use(cors({ origin: corsOrigins }));
 // Lab report uploads carry a base64 file (≤ 5 MB → ~6.7 MB of JSON); every other route keeps the small default.
 app.use('/api/records/uploads', express.json({ limit: '8mb' }));
 app.use(/^\/api\/doctor\/appointments\/\d+\/reports$/, express.json({ limit: '8mb' }));

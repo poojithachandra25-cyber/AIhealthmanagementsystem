@@ -108,7 +108,7 @@ function basicAnswer(question, knowledge) {
   }
 
   if (has(q, 'contact', 'phone', 'call', 'email', 'address', 'location', 'where')) {
-    return 'Emergency number: +1 (800) 123-4567\nEmail: support@medpoint.com\nAddress: 123 Medical Road, City\nYou can also send us a message from the Contact page; we usually reply within one business day.';
+    return 'Emergency number: +1 (800) 123-4567\nEmail: poojithachandra25@gmail.com\nAddress: 123 Medical Road, City\nYou can also send us a message from the Contact page; we usually reply within one business day.';
   }
 
   if (has(q, 'password', 'forgot', 'login', 'log in', 'sign up', 'signup', 'register', 'account')) {
@@ -127,7 +127,7 @@ function basicAnswer(question, knowledge) {
     return 'Hello! I\'m the MedPoint assistant. I can help with departments, doctors and their timings, fees, booking, payments and refunds, medical records, and contact details.';
   }
 
-  return 'I\'m not sure about that one. I can help with departments, doctors and their consulting days, consultation fees, booking and cancelling appointments, payments and refunds, medical records, visiting hours and contact details. For anything else, please call +1 (800) 123-4567 or email support@medpoint.com.';
+  return 'I\'m not sure about that one. I can help with departments, doctors and their consulting days, consultation fees, booking and cancelling appointments, payments and refunds, medical records, visiting hours and contact details. For anything else, please call +1 (800) 123-4567 or email poojithachandra25@gmail.com.';
 }
 
 module.exports = { basicAnswer };

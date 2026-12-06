@@ -30,7 +30,7 @@ export class Contact {
 
   protected readonly contacts = [
     { label: 'Emergency number', value: '+1 (800) 123-4567', icon: 'phone' },
-    { label: 'Email', value: 'support@medpoint.com', icon: 'mail' },
+    { label: 'Email', value: 'poojithachandra25@gmail.com', icon: 'mail' },
     { label: 'Address', value: '123 Medical Road, City', icon: 'location_on' },
   ];
 

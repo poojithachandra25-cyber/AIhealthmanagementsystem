@@ -37,7 +37,7 @@ function header(doc: jsPDF, title: string, subtitle: string): void {
   doc.setFont('helvetica', 'bold').setFontSize(20).text('MedPoint', M, 16);
   doc.setFont('helvetica', 'normal').setFontSize(9);
   doc.text('Hospital Management System', M, 22);
-  doc.text('123 Medical Road, City  ·  +1 (800) 123-4567  ·  support@medpoint.com', M, 27);
+  doc.text('123 Medical Road, City  ·  +1 (800) 123-4567  ·  poojithachandra25@gmail.com', M, 27);
   doc.setFont('helvetica', 'bold').setFontSize(15).text(title, PAGE_W - M, 16, { align: 'right' });
   doc.setFont('helvetica', 'normal').setFontSize(9).text(subtitle, PAGE_W - M, 22, { align: 'right' });
 }

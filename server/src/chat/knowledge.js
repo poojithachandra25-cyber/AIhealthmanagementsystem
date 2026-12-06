@@ -86,7 +86,7 @@ ADMIN DASHBOARD
 
 CONTACT
 - Emergency number: +1 (800) 123-4567 (emergency care is available 24/7)
-- Email: support@medpoint.com
+- Email: poojithachandra25@gmail.com
 - Address: 123 Medical Road, City
 - Visiting hours: Monday – Friday 8:00 AM – 8:00 PM; Saturday 9:00 AM – 5:00 PM; Sunday emergency only.
 - The Contact page has a message form; the team usually replies within one business day.
