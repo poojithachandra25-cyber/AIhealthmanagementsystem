@@ -11,11 +11,12 @@ export interface ContactMessage {
 /**
  * Template variables sent to EmailJS. The template can use any of these names, for example
  * {{name}} / {{from_name}}, {{email}} / {{from_email}} / {{reply_to}}, {{subject}} / {{title}},
- * {{message}} and {{time}}.
+ * {{message}} and {{time}}; {{to_email}} is the inbox that receives it.
  */
 export function templateParams(m: ContactMessage): Record<string, string> {
   const subject = m.subject.trim() || 'New message from the MedPoint website';
   return {
+    to_email: EMAILJS.toEmail,
     name: m.name.trim(),
     from_name: m.name.trim(),
     email: m.email.trim(),

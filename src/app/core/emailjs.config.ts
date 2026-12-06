@@ -9,6 +9,8 @@ export const EMAILJS = {
   templateId: 'template_aicclw8',
   /** Paste your EmailJS Public Key here. While it is empty, messages are only saved to the database. */
   publicKey: '-yDkS4-rMnMp36_Ig',
+  /** Where Contact-page messages are delivered (template "To Email": {{to_email}}). */
+  toEmail: 'poojithachandra25@gmail.com',
 } as const;
 
 export const emailJsReady = () => EMAILJS.publicKey.trim().length > 0;
