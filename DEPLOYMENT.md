@@ -47,13 +47,16 @@ hPanel → **Websites → Add website → Node.js app** (it may be called **Node
 
 | Setting | Value |
 |---|---|
-| Framework / preset | **Express** (or "Other") |
-| Node.js version | **24** (or 22 if 24 is not listed) |
-| Root directory | `/` (the repository root) |
-| Install command | `npm install` (the default) |
-| Build command | `npm run build:hostinger` |
-| Entry file | `server.js` (if it asks for a start command instead: `npm run start:prod`) |
-| Output directory | leave empty (not a static site) |
+| Framework preset | **Express** (Hostinger may detect "Angular": change it) |
+| Branch | `main` |
+| Node.js version | **22.x** or **24.x** |
+| Runtime | Node.js |
+| Root directory | `./` |
+| Build and output settings | Package manager **npm**, entry file **`server.js`** |
+
+With the Express preset Hostinger hides the build field but still runs `npm install` and then the
+`build` script from package.json (`scripts/build.cjs`): it installs the API packages in `server/` and
+builds the Angular site into `dist/`. `server.js` then serves both.
 
 5. **Environment variables** (add each one):
 

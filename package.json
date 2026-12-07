@@ -4,8 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
-    "build:hostinger": "npm --prefix server ci --omit=dev && ng build",
+    "build": "node scripts/build.cjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "server": "npm --prefix server run dev",
