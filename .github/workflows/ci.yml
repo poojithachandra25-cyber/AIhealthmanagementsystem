@@ -1,0 +1,23 @@
+# Checks every push and pull request: unit tests and a production build.
+# Deployment itself is done by Hostinger Cloud, which redeploys main from GitHub
+# (see DEPLOYMENT.md). A red check here means: don't expect that push to work live.
+name: Tests and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npm run build

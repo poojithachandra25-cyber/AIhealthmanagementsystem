@@ -1,223 +1,118 @@
-# Deploying MedPoint to medpointhms.com (Hostinger VPS)
+# Deploying MedPoint to medpointhms.com (Hostinger Cloud Hosting)
 
-How the live site works:
+On Hostinger the whole project runs as **one Node.js app**: `server.js` starts the Express API, and
+the API also serves the built Angular site. Hostinger pulls the code from GitHub and redeploys on
+every push to `main`.
 
 ```
-Visitor ──https──▶ Nginx (port 443)
-                    ├─ /           → Angular files in /var/www/medpoint
-                    └─ /api/*      → Express API on 127.0.0.1:3000 (kept alive by PM2)
-                                          └─ MySQL (localhost:3306, database hospitalmanagement)
+Visitor ──https──▶ Hostinger ──▶ Node.js app (server.js)
+                                    ├─ /api/*  → Express routes
+                                    └─ /*      → Angular site from dist/
+                                    └──────────▶ Hostinger MySQL database
 ```
 
-> MedPoint needs Node.js and MySQL running together, so use a **Hostinger VPS** (KVM 1 or KVM 2 is enough),
-> not shared web hosting. Pick the **Ubuntu 24.04** template when you set it up.
+> Hostinger changes its panel from time to time, so a button may be named a little differently.
+> The values to enter stay the same.
 
 ---
 
-## 1. Point the domain at the VPS
+## 1. Create the database
 
-hPanel → **Domains → medpointhms.com → DNS / Nameservers → DNS records**:
+hPanel → **Websites → (your site) → Databases → MySQL Databases** (or **Databases** in the left menu):
 
-| Type | Name | Points to | TTL |
-|---|---|---|---|
-| A | `@` | your VPS IP (hPanel → VPS → Overview) | 3600 |
-| A | `www` | the same IP | 3600 |
+1. Create a database, e.g. `hospital`. Hostinger adds a prefix, giving something like `u123456789_hospital`.
+2. Create a user, e.g. `medpoint` (becomes `u123456789_medpoint`), with a strong password.
+3. Write down the **database name**, **username**, **password** and the **MySQL host** shown there.
 
-Delete any old `A`/`CNAME` records for `@` and `www` (Hostinger adds parking records). DNS can take
-from a few minutes to a few hours. Check with `nslookup medpointhms.com`.
+### Import your data
 
-## 2. Prepare the server (once)
+Use `hospitalmanagement.sql` (the cleaned export without test accounts), not the full backup.
 
-Connect from your PC: `ssh root@YOUR_VPS_IP` (the root password is in hPanel → VPS).
+- **phpMyAdmin:** Databases → **phpMyAdmin** → pick the new database → **Import** → choose the file → **Go**.
+- **Or Navicat:** hPanel → Databases → **Remote MySQL** → allow your IP. In Navicat, create a MySQL
+  connection to that host (port 3306) with the user above, open the database, right-click →
+  **Execute SQL File…**
 
-```bash
-# A normal user for the app
-adduser medpoint && usermod -aG sudo medpoint
-su - medpoint
+To start empty instead, skip the import: the app creates every table and the departments and
+doctors the first time it starts.
 
-# System packages
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y nginx mysql-server git rsync ufw certbot python3-certbot-nginx
+## 2. Create the Node.js app from GitHub
 
-# Node.js 24 + PM2
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
-sudo apt install -y nodejs
-sudo npm install -g pm2
+hPanel → **Websites → Add website → Node.js app** (it may be called **Node.js Apps** or **Web app**):
 
-# Firewall: SSH + web only (MySQL stays private)
-sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
-```
+1. Choose **Import Git repository** and connect your GitHub account.
+2. Repository: `AIhealthmanagementsystem`, branch: **`main`**.
+3. Domain: **medpointhms.com**.
+4. Build settings:
 
-## 3. Create the database
+| Setting | Value |
+|---|---|
+| Framework / preset | **Express** (or "Other") |
+| Node.js version | **24** (or 22 if 24 is not listed) |
+| Root directory | `/` (the repository root) |
+| Install command | `npm install` (the default) |
+| Build command | `npm run build:hostinger` |
+| Entry file | `server.js` (if it asks for a start command instead: `npm run start:prod`) |
+| Output directory | leave empty (not a static site) |
 
-```bash
-sudo mysql
-```
-```sql
-CREATE DATABASE hospitalmanagement CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'medpoint'@'localhost' IDENTIFIED BY 'A-LONG-STRONG-PASSWORD';
-GRANT ALL PRIVILEGES ON hospitalmanagement.* TO 'medpoint'@'localhost';
-FLUSH PRIVILEGES;
-EXIT;
-```
+5. **Environment variables** (add each one):
 
-Let `mysqldump` (used for backups) log in without typing the password:
+| Name | Value |
+|---|---|
+| `DB_HOST` | the MySQL host from step 1 (often `localhost`) |
+| `DB_PORT` | `3306` |
+| `DB_USER` | `u123456789_medpoint` (yours) |
+| `DB_PASSWORD` | the database password |
+| `DB_NAME` | `u123456789_hospital` (yours) |
+| `JWT_SECRET` | a new long random string: run `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` on your PC |
+| `ADMIN_SIGNUP_CODE` | a new secret code for creating admin accounts |
+| `TRUST_PROXY` | `1` |
+| `ANTHROPIC_API_KEY` | only if you use the AI chatbot |
 
-```bash
-printf "[client]\nuser=medpoint\npassword=A-LONG-STRONG-PASSWORD\n" > ~/.my.cnf && chmod 600 ~/.my.cnf
-```
+Do **not** add `NODE_ENV=production` here: it can make the install skip the packages the
+Angular build needs. Never reuse your local `JWT_SECRET` or admin code.
 
-### Moving your existing data (optional)
+6. **Deploy.** The first build takes a few minutes. The log should end with
+   `Serving the website from …` and `MedPoint API listening`.
 
-To start fresh, skip this: the API creates every table and seeds departments and doctors on first start.
-To bring your local doctors, patients and appointments over:
+## 3. Check the live site
 
-**Export from Navicat (on your PC)**
-
-1. In the left panel, open your connection and **right-click the database** the app uses
-   (the API's default is `hospitalmanagement`; use whatever `DB_NAME` your local `server/.env` sets).
-2. Choose **Dump SQL File → Structure and Data…**
-3. Save it as `medpoint.sql` (for example on the Desktop) and wait for "Finished successfully", then **Close**.
-
-**Copy it to the VPS** (PowerShell, from the folder that holds the file):
-
-```powershell
-scp medpoint.sql medpoint@YOUR_VPS_IP:~
-```
-
-**Import it on the VPS:**
-
-```bash
-mysql hospitalmanagement < ~/medpoint.sql && rm ~/medpoint.sql
-```
-
-If the dump starts with `CREATE DATABASE`/`USE` lines for another name, the data lands in that database:
-either delete those two lines first or set `DB_NAME` in `server/.env` to that name.
-
-Before going live, delete the test accounts (`patient@medpoint.com`, `doctor@medpoint.com`, `admin@medpoint.com`)
-or change their passwords.
-
-## 4. Get the code and configure the API
-
-```bash
-cd ~ && git clone https://github.com/poojithachandra25-cyber/AIhealthmanagementsystem.git medpoint
-cd medpoint
-cp server/.env.example server/.env && nano server/.env
-```
-
-Fill in `server/.env`:
-
-```ini
-NODE_ENV=production
-TRUST_PROXY=1
-DB_USER=medpoint
-DB_PASSWORD=A-LONG-STRONG-PASSWORD
-JWT_SECRET=        # node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-ADMIN_SIGNUP_CODE= # a new secret code, or leave empty to close admin sign-up
-ANTHROPIC_API_KEY= # only if you use the chatbot
-```
-
-Never use your local `JWT_SECRET` or admin code on the live site.
-
-## 5. Build and start
-
-```bash
-npm ci && npm --prefix server ci --omit=dev
-npm run build
-sudo mkdir -p /var/www/medpoint && sudo chown medpoint /var/www/medpoint
-rsync -a --delete dist/hospital-management-system/browser/ /var/www/medpoint/
-
-pm2 start deploy/ecosystem.config.js
-pm2 save
-pm2 startup        # run the sudo command it prints, so the API starts after a reboot
-pm2 logs medpoint-api --lines 30   # expect "MedPoint API listening"
-```
-
-## 6. Nginx and HTTPS
-
-```bash
-sudo cp deploy/nginx-medpointhms.conf /etc/nginx/sites-available/medpointhms
-sudo ln -s /etc/nginx/sites-available/medpointhms /etc/nginx/sites-enabled/
-sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t && sudo systemctl reload nginx
-
-# Free SSL certificate (once DNS points at the VPS); choose "redirect" to force https
-sudo certbot --nginx -d medpointhms.com -d www.medpointhms.com
-```
-
-Open https://medpointhms.com. The certificate renews automatically.
-
-## 7. After going live
-
-- **EmailJS:** dashboard → Account → Security → add `https://medpointhms.com` to allowed origins.
-- **Email address:** Contact messages go to the inbox in `EMAILJS.toEmail` (`src/app/core/emailjs.config.ts`);
-  the EmailJS template's "To Email" must be `{{to_email}}`. The address shown on the site is in `app.html`,
-  `contact.ts`, `pdf.ts` and the chatbot files in `server/src/chat/`.
-- **Nightly backup:** `crontab -e`, then add:
-  ```
-  0 2 * * * mysqldump --single-transaction hospitalmanagement | gzip > ~/backups/db-$(date +\%F).sql.gz && find ~/backups -name 'db-*.gz' -mtime +14 -delete
-  ```
-  (run `mkdir -p ~/backups` first). Also turn on hPanel → VPS → **Snapshots/Backups**.
+1. Open https://medpointhms.com (hPanel → Security → **SSL** should show it active; it is free).
+2. Open https://medpointhms.com/api/health: it should show `{"status":"ok"}`.
+3. Go to **Sign up → Admin**, enter your `ADMIN_SIGNUP_CODE`, and create your admin account.
+4. Sign in as a doctor and a patient, book an appointment, pay with test card `4242 4242 4242 4242`,
+   and upload a small PDF report.
+5. **EmailJS:** dashboard → Account → Security → add `https://medpointhms.com` to allowed origins,
+   then send a test message from the Contact page.
 
 ---
 
-## Updating the site after changes
-
-On your PC, test, then push:
+## Updating the site
 
 ```powershell
-npm test -- --watch=false
+npm test -- --watch=false        # check first: whatever reaches main goes live
 git add -A; git commit -m "Describe the change"; git push
 ```
 
-On the VPS:
+Hostinger rebuilds and redeploys `main` automatically (a few minutes). GitHub also runs the tests
+and a build on every push (**Actions** tab, "Tests and build"); a red ❌ there means that push
+will not work live either.
 
-```bash
-ssh medpoint@YOUR_VPS_IP
-cd ~/medpoint && bash deploy/deploy.sh
-```
-
-`deploy.sh` backs up the database, pulls the code, installs packages, rebuilds the frontend, copies it
-to Nginx and restarts the API. Database changes need nothing extra: new tables and columns are added
-when the API starts.
-
-### Automatic: update the live site on every `git push` (recommended)
-
-`.github/workflows/deploy.yml` connects to the VPS and runs `deploy.sh` whenever `main` changes. Set it up once:
-
-1. **On the VPS**, create a key that GitHub will use to log in:
-   ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N "" -C "github-deploy"
-   cat ~/.ssh/github_deploy.pub >> ~/.ssh/authorized_keys
-   cat ~/.ssh/github_deploy        # copy the whole private key, including the BEGIN/END lines
-   ```
-2. **On GitHub:** repository → **Settings → Secrets and variables → Actions → New repository secret**. Add:
-
-   | Name | Value |
-   |---|---|
-   | `VPS_HOST` | the VPS IP address |
-   | `VPS_USER` | `medpoint` |
-   | `VPS_SSH_KEY` | the private key from step 1 |
-
-3. Push any change. Watch it under the repository's **Actions** tab: green means the site is updated.
-   It can also be started by hand there (**Deploy to Hostinger → Run workflow**).
-
-If the GitHub repository is **private**, the VPS also needs read access to pull: run
-`ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""`, add `~/.ssh/id_ed25519.pub` under repository
-**Settings → Deploy keys**, and switch the clone to SSH:
-`git remote set-url origin git@github.com:poojithachandra25-cyber/AIhealthmanagementsystem.git`.
-
-**Rolling back:** `git log --oneline`, then `git checkout <previous-commit>` and run `bash deploy/deploy.sh`
-again (skip its `git pull` step by running the build/rsync/pm2 lines by hand). Restore data with
-`gunzip -c ~/backups/<file>.sql.gz | mysql hospitalmanagement`.
+- **Database changes:** new tables and columns are added automatically when the app restarts.
+- **Data** (patients, appointments, bills) is never touched by a deploy.
+- **Undo a bad update:** `git revert HEAD` then `git push`, and the previous version is redeployed.
+- **Backups:** Hostinger takes daily backups. Before big changes, also export the live database
+  (phpMyAdmin → Export, or Navicat → Dump SQL File → Structure and Data) and keep it off GitHub.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| 502 Bad Gateway | API is down: `pm2 logs medpoint-api` (often a wrong `DB_PASSWORD` or missing `JWT_SECRET`) |
-| Page refresh gives 404 | Nginx `try_files ... /index.html` line missing |
-| Upload fails with 413 | `client_max_body_size 10m;` in the Nginx site |
-| Everyone gets "Too many attempts" | `TRUST_PROXY=1` missing in `server/.env` |
-| Contact form email fails | domain not in EmailJS allowed origins |
-| Site not found | DNS not updated yet: `nslookup medpointhms.com` |
+| Build fails at `ng build` / "ng: not found" | the install skipped dev packages: remove any `NODE_ENV=production` variable and redeploy |
+| App crashes with "Missing JWT_SECRET" or "Missing DB_PASSWORD" | an environment variable is missing or misspelled |
+| "Could not initialise MySQL" in the log | wrong `DB_HOST`/`DB_USER`/`DB_PASSWORD`/`DB_NAME`; copy them again from hPanel |
+| Everyone gets "Too many attempts" at login | `TRUST_PROXY=1` is missing |
+| Report or photo upload fails | try a smaller file; send the error from the browser console |
+| Contact form email fails | `https://medpointhms.com` not in EmailJS allowed origins |
+
+Moving to a VPS later: see [deploy/VPS-DEPLOYMENT.md](deploy/VPS-DEPLOYMENT.md).

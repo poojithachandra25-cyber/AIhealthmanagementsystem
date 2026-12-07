@@ -26,9 +26,16 @@ async function initDatabase() {
     multipleStatements: true,
   });
   try {
-    await admin.query(
-      `CREATE DATABASE IF NOT EXISTS \`${DB.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
-    );
+    try {
+      await admin.query(
+        `CREATE DATABASE IF NOT EXISTS \`${DB.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+      );
+    } catch (err) {
+      // Managed hosting (e.g. Hostinger Cloud) creates the database in its panel and does not let
+      // the app user create databases. Carry on and use the existing one.
+      if (!/ACCESS_DENIED/.test(err.code)) throw err;
+      console.log(`No permission to create databases; using the existing "${DB.database}".`);
+    }
     await admin.query(`USE \`${DB.database}\``);
     await admin.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
   } finally {
