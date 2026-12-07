@@ -18,9 +18,17 @@ const app = express();
 // Behind Nginx in production: trust one proxy hop so req.ip (used by the rate limiters)
 // is the visitor's address, not 127.0.0.1. Set TRUST_PROXY=1 in server/.env on the server.
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
+// The built Angular site, when present (production): served by this same app.
+const { loadSite, siteRouter, cspDirectives } = require('./utils/static-site');
+const site = loadSite();
 // Standard security headers (also removes X-Powered-By). Doctor photos may be shown by a
 // frontend on another origin, hence the cross-origin resource policy.
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: { directives: cspDirectives(site?.scriptHashes) },
+  }),
+);
 // Extra allowed origins, comma-separated (CORS_ORIGINS). In production Nginx serves the site
 // and the API from the same domain, so no cross-origin calls are needed.
 const corsOrigins = ['http://localhost:4200', ...(process.env.CORS_ORIGINS || '').split(',')]
@@ -48,6 +56,11 @@ app.use('/api/bills', require('./routes/bills'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/chat', require('./routes/chat'));
 app.use('/api/profile', require('./routes/profile'));
+
+if (site) {
+  app.use(siteRouter(site));
+  console.log(`Serving the website from ${site.dir}`);
+}
 
 app.use((_req, res) => res.status(404).json({ message: 'Not found.' }));
 app.use((err, _req, res, _next) => {

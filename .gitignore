@@ -56,3 +56,6 @@ server/test/ui-output/
 
 # Database exports (patient data and password hashes) must never be committed.
 /*.sql
+
+# Personal notes with passwords: never commit.
+/vpspasswords*
