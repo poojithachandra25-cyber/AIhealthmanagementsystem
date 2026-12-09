@@ -134,6 +134,10 @@ td small,
       opacity: 0.45;
       cursor: not-allowed;
     }
+    &.delete {
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
   }
   mat-icon {
     font-size: 15px;

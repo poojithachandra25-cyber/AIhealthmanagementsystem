@@ -113,6 +113,11 @@ export const adminApi = {
   addDoctor: (body: DoctorInput) => api.post<AdminDoctor>('/admin/doctors', body).then((r) => r.data),
   updateDoctor: (id: number, body: DoctorInput) =>
     api.put<AdminDoctor>(`/admin/doctors/${id}`, body).then((r) => r.data),
+  /** Deletes the doctor, their login account (if any) and their appointments. */
+  deleteDoctor: (id: number) =>
+    api
+      .delete<{ id: number; accountDeleted: boolean; appointmentsDeleted: number }>(`/admin/doctors/${id}`)
+      .then((r) => r.data),
   patients: () => api.get<AdminPatient[]>('/admin/patients').then((r) => r.data),
   revenue: () => api.get<Revenue>('/admin/revenue').then((r) => r.data),
 };
