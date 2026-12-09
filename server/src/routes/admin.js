@@ -189,6 +189,35 @@ router.put('/doctors/:id', async (req, res) => {
   res.json(await findDoctor(existing.id));
 });
 
+/**
+ * Deletes a doctor (Specs/admindashboard.md). If they have signed up, their login account
+ * goes too, which also ends their sessions (requireAuth checks the account still exists).
+ * The foreign keys cascade: their hours, appointments, those appointments' bills and
+ * consultations, and the medical records they wrote are removed with them.
+ */
+router.delete('/doctors/:id', async (req, res) => {
+  const existing = await findDoctor(req.params.id);
+  if (!existing) return res.status(404).json({ message: 'Doctor not found.' });
+
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query('DELETE FROM doctors WHERE id = ?', [existing.id]);
+    let accountDeleted = false;
+    if (existing.userId) {
+      const [result] = await conn.query("DELETE FROM users WHERE id = ? AND role = 'doctor'", [existing.userId]);
+      accountDeleted = result.affectedRows > 0;
+    }
+    await conn.commit();
+    res.json({ id: existing.id, accountDeleted, appointmentsDeleted: existing.appointments });
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+});
+
 // ---- Patients ----
 
 /** Every patient with their appointments (doctor, status, payment), newest first. */

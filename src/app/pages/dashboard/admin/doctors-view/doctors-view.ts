@@ -8,6 +8,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { DAY_NAMES, initialsOf } from '../../dashboard.data';
 import { AdminDepartment, AdminDoctor, adminApi } from '../admin.api';
 import { DoctorFormData, DoctorFormDialog } from '../doctor-form-dialog/doctor-form-dialog';
+import { confirmDeleteDoctor } from '../delete-doctor-dialog';
 import { DepartmentsStore } from '../../../../core/departments.store';
 import { aiDoctorImage } from '../../../../core/doctor-avatar';
 
@@ -39,6 +40,8 @@ export class AdminDoctorsView implements OnInit {
   protected readonly query = signal('');
   protected readonly dept = signal(0);
   protected readonly brokenPhotos = signal(new Set<number>());
+  /** Id of the doctor being deleted, to disable their Delete button meanwhile. */
+  protected readonly deleting = signal<number | null>(null);
 
 
   protected readonly shown = computed(() => {
@@ -91,6 +94,24 @@ export class AdminDoctorsView implements OnInit {
       this.doctors.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
       this.notify.success(`${updated.name}'s details were updated.`);
     });
+  }
+
+  /** Deletes a doctor after confirmation; a signed-up doctor's account goes too. */
+  protected async remove(d: AdminDoctor): Promise<void> {
+    if (this.deleting() || !(await confirmDeleteDoctor(this.dialog, d))) return;
+    this.deleting.set(d.id);
+    try {
+      const result = await adminApi.deleteDoctor(d.id);
+      this.doctors.update((list) => list.filter((x) => x.id !== d.id));
+      this.notify.success(
+        result.accountDeleted ? `${d.name} and their account were deleted.` : `${d.name} was deleted.`,
+      );
+      void this.departmentsStore.refresh();
+    } catch (err) {
+      this.notify.error(errorMessage(err));
+    } finally {
+      this.deleting.set(null);
+    }
   }
 
   private openForm(doctor: AdminDoctor | undefined, done: (d: AdminDoctor) => void): void {

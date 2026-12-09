@@ -76,6 +76,8 @@
                 <td>
                   <div class="actions">
                     <button type="button" (click)="edit(d)"><mat-icon>edit</mat-icon>Edit</button>
+                    <button type="button" class="delete" [disabled]="deleting() === d.id" (click)="remove(d)"
+                      [attr.aria-label]="'Delete ' + d.name"><mat-icon>delete_outline</mat-icon>Delete</button>
                   </div>
                 </td>
               </tr>
