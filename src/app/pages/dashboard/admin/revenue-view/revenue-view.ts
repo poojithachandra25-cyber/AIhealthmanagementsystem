@@ -5,12 +5,13 @@ import { errorMessage } from '../../../../core/api';
 import { fromIso, fullDate, timeLabel } from '../../dashboard.data';
 import { BILL_STATUS, money, moneyWhole, PaymentMethod } from '../../patient/patient.api';
 import { adminApi, Revenue } from '../admin.api';
+import { dateLocale, t, tk, tn } from '../../../../core/i18n/i18n';
 
 /** Categorical slots 1–3 of the validated reference palette, in fixed order. */
 const METHODS: { key: PaymentMethod; label: string; color: string }[] = [
-  { key: 'card', label: 'Card', color: 'var(--series-1)' },
+  { key: 'card', label: tk('Card'), color: 'var(--series-1)' },
   { key: 'upi', label: 'UPI', color: 'var(--series-2)' },
-  { key: 'netbanking', label: 'Net banking', color: 'var(--series-3)' },
+  { key: 'netbanking', label: tk('Net banking'), color: 'var(--series-3)' },
 ];
 
 /** Round a raw axis step up to 1, 2 or 5 × 10ⁿ. */
@@ -27,6 +28,9 @@ const niceStep = (raw: number) => {
   styleUrl: './revenue-view.scss',
 })
 export class AdminRevenueView implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
+  protected readonly tn = tn;
   protected readonly money = money;
   protected readonly moneyWhole = moneyWhole;
   protected readonly billMeta = BILL_STATUS;
@@ -40,33 +44,40 @@ export class AdminRevenueView implements OnInit {
   protected readonly hover = signal<number | null>(null);
 
   protected readonly kpis = computed(() => {
-    const t = this.data()?.totals;
-    if (!t) return [];
-    const change = t.lastMonth ? Math.round(((t.thisMonth - t.lastMonth) / t.lastMonth) * 100) : null;
+    const tot = this.data()?.totals;
+    if (!tot) return [];
+    const change = tot.lastMonth ? Math.round(((tot.thisMonth - tot.lastMonth) / tot.lastMonth) * 100) : null;
     return [
       {
         icon: 'payments',
-        label: 'Total revenue',
-        value: money(t.collected),
-        note: `${t.paidCount} successful payment${t.paidCount === 1 ? '' : 's'}`,
+        label: tk('Total revenue'),
+        value: money(tot.collected),
+        note: tn(tot.paidCount, '{n} successful payment', '{n} successful payments'),
       },
       {
         icon: 'calendar_month',
-        label: 'This month',
-        value: money(t.thisMonth),
-        note: change === null ? `Last month ${moneyWhole(t.lastMonth)}` : `${change >= 0 ? '+' : ''}${change}% vs last month`,
+        label: tk('This month'),
+        value: money(tot.thisMonth),
+        note:
+          change === null
+            ? t('Last month {amount}', { amount: moneyWhole(tot.lastMonth) })
+            : t('{change}% vs last month', { change: `${change >= 0 ? '+' : ''}${change}` }),
       },
       {
         icon: 'medical_services',
-        label: 'Consultation fees',
-        value: money(t.net),
-        note: `+ ${money(t.gst)} GST collected`,
+        label: tk('Consultation fees'),
+        value: money(tot.net),
+        note: t('+ {amount} GST collected', { amount: money(tot.gst) }),
       },
       {
         icon: 'pending_actions',
-        label: 'Pending dues',
-        value: money(t.due),
-        note: `${t.dueCount} unpaid · ${t.failedCount} failed · ${money(t.refunded)} refunded`,
+        label: tk('Pending dues'),
+        value: money(tot.due),
+        note: t('{due} unpaid · {failed} failed · {refunded} refunded', {
+          due: tot.dueCount,
+          failed: tot.failedCount,
+          refunded: money(tot.refunded),
+        }),
       },
     ];
   });
@@ -82,8 +93,8 @@ export class AdminRevenueView implements OnInit {
       const row = rows.find((r) => r.month === key);
       return {
         key,
-        label: d.toLocaleString('en-GB', { month: 'short' }),
-        long: d.toLocaleString('en-GB', { month: 'long', year: 'numeric' }),
+        label: d.toLocaleString(dateLocale(), { month: 'short' }),
+        long: d.toLocaleString(dateLocale(), { month: 'long', year: 'numeric' }),
         revenue: row?.revenue ?? 0,
         bills: row?.bills ?? 0,
       };

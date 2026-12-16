@@ -11,6 +11,7 @@ import { Appointment, BILL_STATUS, Bill, initialsOf, money, RECORD_META, timeLab
 import { PatientStore } from './patient.store';
 import { ProfileView } from './profile-view/profile-view';
 import { RecordsView } from './records-view/records-view';
+import { t, tk, tn } from '../../../core/i18n/i18n';
 
 /** Views reachable from the patient side menu, as `/dashboard?view=…`. */
 export type PatientView = 'overview' | 'book' | 'myappointments' | 'records' | 'billing' | 'profile';
@@ -33,6 +34,8 @@ const VIEWS: PatientView[] = ['book', 'myappointments', 'records', 'billing', 'p
   styleUrl: './patient-dashboard.scss',
 })
 export class PatientDashboard implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
   protected readonly store = inject(PatientStore);
@@ -70,27 +73,27 @@ export class PatientDashboard implements OnInit {
     return [
       {
         icon: 'event_available',
-        label: 'Upcoming appointments',
+        label: tk('Upcoming appointments'),
         value: `${this.store.upcoming().length}`,
-        note: next ? `Next on ${shortDate(fromIso(next.date))}` : 'None scheduled',
+        note: next ? t('Next on {date}', { date: shortDate(fromIso(next.date)) }) : t('None scheduled'),
       },
       {
         icon: 'task_alt',
-        label: 'Completed visits',
+        label: tk('Completed visits'),
         value: `${completed.length}`,
-        note: lastVisit ? `Last on ${shortDate(fromIso(lastVisit))}` : 'No visits yet',
+        note: lastVisit ? t('Last on {date}', { date: shortDate(fromIso(lastVisit)) }) : t('No visits yet'),
       },
       {
         icon: 'folder_shared',
-        label: 'Medical records',
+        label: tk('Medical records'),
         value: `${this.store.records().length}`,
-        note: `${rx} prescription${rx === 1 ? '' : 's'}`,
+        note: tn(rx, '{n} prescription', '{n} prescriptions'),
       },
       {
         icon: 'account_balance_wallet',
-        label: 'Payments due',
+        label: tk('Payments due'),
         value: money(due.reduce((n, b) => n + b.total, 0)),
-        note: due.length ? `${due.length} bill${due.length === 1 ? '' : 's'} to pay` : 'All bills settled',
+        note: due.length ? tn(due.length, '{n} bill to pay', '{n} bills to pay') : t('All bills settled'),
       },
     ];
   });
@@ -103,7 +106,11 @@ export class PatientDashboard implements OnInit {
   protected async onBooked(appointment: Appointment): Promise<void> {
     await this.store.refreshBilling().catch(() => undefined);
     this.notify.success(
-      `Booked with ${appointment.doctor} on ${this.dayLabel(appointment.date)} at ${timeLabel(appointment.time)}. Complete the payment to finish.`,
+      t('Booked with {doctor} on {date} at {time}. Complete the payment to finish.', {
+        doctor: appointment.doctor,
+        date: this.dayLabel(appointment.date),
+        time: timeLabel(appointment.time),
+      }),
     );
     this.router.navigate(['/dashboard'], {
       queryParams: { view: 'billing', pay: appointment.billId ?? undefined },

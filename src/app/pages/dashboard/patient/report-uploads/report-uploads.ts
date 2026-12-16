@@ -11,6 +11,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { fromIso, fullDate, isoDate } from '../../dashboard.data';
 import { patientApi, UPLOAD_MAX_BYTES, UPLOAD_TYPES, UploadedReport } from '../patient.api';
 import { PatientStore } from '../patient.store';
+import { t } from '../../../../core/i18n/i18n';
 
 /** "All my doctors" in the doctor picker (sent to the API as no doctor). */
 const ALL_DOCTORS = 0;
@@ -33,6 +34,8 @@ const ALL_DOCTORS = 0;
   styleUrl: './report-uploads.scss',
 })
 export class ReportUploads implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly notify = inject(NotifyService);
   private readonly store = inject(PatientStore);
   protected readonly allDoctors = ALL_DOCTORS;
@@ -86,12 +89,12 @@ export class ReportUploads implements OnInit {
     const file = input.files?.[0] ?? null;
     this.fileError.set('');
     if (file && !UPLOAD_TYPES.includes(file.type)) {
-      this.fileError.set('Choose a PDF, PNG or JPG file.');
+      this.fileError.set(t('Choose a PDF, PNG or JPG file.'));
       input.value = '';
       return;
     }
     if (file && file.size > UPLOAD_MAX_BYTES) {
-      this.fileError.set(`That file is ${fileSize(file.size)}. The limit is 5 MB.`);
+      this.fileError.set(t('That file is {size}. The limit is 5 MB.', { size: fileSize(file.size) }));
       input.value = '';
       return;
     }
@@ -130,7 +133,9 @@ export class ReportUploads implements OnInit {
       });
       this.reports.update((list) => [report, ...list].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id));
       this.notify.success(
-        `"${report.title}" uploaded. ${report.doctorName ? `${report.doctorName} can now see it.` : 'All your doctors can now see it.'}`,
+        report.doctorName
+          ? t('"{title}" uploaded. {doctor} can now see it.', { title: report.title, doctor: report.doctorName })
+          : t('"{title}" uploaded. All your doctors can now see it.', { title: report.title }),
       );
       this.reset();
     } catch (err) {
@@ -157,7 +162,7 @@ export class ReportUploads implements OnInit {
     try {
       await patientApi.deleteUpload(r.id);
       this.reports.update((list) => list.filter((x) => x.id !== r.id));
-      this.notify.success(`"${r.title}" deleted.`);
+      this.notify.success(t('"{title}" deleted.', { title: r.title }));
     } catch (err) {
       this.notify.error(errorMessage(err));
     }

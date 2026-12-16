@@ -8,6 +8,7 @@
     "postinstall": "node scripts/postinstall.cjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "i18n:check": "node scripts/check-i18n.cjs",
     "server": "npm --prefix server run dev",
     "server:install": "npm --prefix server install",
     "start:prod": "node server.js",

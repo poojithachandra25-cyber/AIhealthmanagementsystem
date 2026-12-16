@@ -1,28 +1,28 @@
 @if (auth.user(); as user) {
   <div class="dash" [class.nav-open]="navOpen()">
-    <aside class="sidebar" aria-label="Dashboard navigation">
+    <aside class="sidebar" [attr.aria-label]="t('Dashboard navigation')">
       <a class="brand" routerLink="/">
         <span class="brand-mark"><mat-icon>add</mat-icon></span>
         <span>Med<span>Point</span></span>
       </a>
-      <span class="portal">{{ user.role }} portal</span>
+      <span class="portal">{{ t(portal[user.role]) }}</span>
 
       <nav>
         @for (item of nav(); track item.label) {
           <button type="button" [class.active]="activeLabel() === item.label" (click)="go(item)">
             <mat-icon>{{ item.icon }}</mat-icon>
-            {{ item.label }}
+            {{ t(item.label) }}
           </button>
         }
       </nav>
 
       <div class="side-foot">
         @if (!navHasLogout()) {
-          <button type="button" (click)="logout()"><mat-icon>logout</mat-icon>Log out</button>
+          <button type="button" (click)="logout()"><mat-icon>logout</mat-icon>{{ t('Log out') }}</button>
         }
         <div class="help">
-          <strong>Need urgent help?</strong>
-          <span>Emergency line: +1 (800) 123-4567</span>
+          <strong>{{ t('Need urgent help?') }}</strong>
+          <span>{{ t('Emergency line: +1 (800) 123-4567') }}</span>
         </div>
       </div>
     </aside>
@@ -30,12 +30,12 @@
 
     <div class="main" id="top">
       <header class="topbar">
-        <button mat-icon-button class="nav-toggle" aria-label="Open menu" (click)="navOpen.set(true)">
+        <button mat-icon-button class="nav-toggle" [attr.aria-label]="t('Open menu')" (click)="navOpen.set(true)">
           <mat-icon>menu</mat-icon>
         </button>
         <div class="hello">
-          <h1>{{ greeting }}, {{ firstName() }}</h1>
-          <p>{{ idLabel() }} · {{ today }}</p>
+          <h1>{{ t(greeting) }}, {{ firstName() }}</h1>
+          <p>{{ idLabel() }} · {{ today() }}</p>
         </div>
         <div class="actions">
           <label class="search">
@@ -43,17 +43,18 @@
             <input
               #q
               type="search"
-              placeholder="Search doctors, departments…"
-              aria-label="Search doctors and departments"
+              [placeholder]="t('Search doctors, departments…')"
+              [attr.aria-label]="t('Search doctors and departments')"
               (keydown.enter)="search(q.value)"
             />
           </label>
-          <button type="button" class="bell" aria-label="Notifications" (click)="notifications()">
+          <button type="button" class="bell" [attr.aria-label]="t('Notifications')" (click)="notifications()">
             <mat-icon>notifications_none</mat-icon>
           </button>
           @if (cta(); as c) {
-            <a class="primary" [routerLink]="c.link" [queryParams]="c.query"><mat-icon>add</mat-icon>{{ c.label }}</a>
+            <a class="primary" [routerLink]="c.link" [queryParams]="c.query"><mat-icon>add</mat-icon>{{ t(c.label) }}</a>
           }
+          <app-lang-toggle />
           <span class="avatar" [title]="user.name">{{ initials() }}</span>
         </div>
       </header>

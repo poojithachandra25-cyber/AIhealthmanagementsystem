@@ -18,6 +18,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { phoneValidator as PHONE } from '../../../../core/validators';
 import { fullDate, isoDate } from '../../dashboard.data';
 import { patientApi, patientCode, Profile } from '../patient.api';
+import { t, tk } from '../../../../core/i18n/i18n';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const { newPassword, confirmPassword } = group.value as Record<string, string>;
@@ -40,14 +41,16 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   styleUrl: './profile-view.scss',
 })
 export class ProfileView implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly auth = inject(AuthService);
   private readonly notify = inject(NotifyService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly genders = [
-    { value: 'female', label: 'Female' },
-    { value: 'male', label: 'Male' },
-    { value: 'other', label: 'Other' },
+    { value: 'female', label: tk('Female') },
+    { value: 'male', label: tk('Male') },
+    { value: 'other', label: tk('Other') },
   ];
   protected readonly bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
   protected readonly today = isoDate(new Date());
@@ -142,7 +145,7 @@ export class ProfileView implements OnInit {
       this.fill(saved);
       // Keep the greeting, avatar and navbar in step with the new details.
       this.auth.updateUser({ name: saved.name, email: saved.email, phone: saved.phone ?? '' });
-      this.notify.success('Your profile has been updated.');
+      this.notify.success(t('Your profile has been updated.'));
     } catch (err) {
       this.notify.error(errorMessage(err));
     } finally {

@@ -11,6 +11,7 @@ import { errorMessage } from '../../../../core/api';
 import { dayLabel, fromIso, timeLabel } from '../../dashboard.data';
 import { Bill, money, patientApi, PaymentMethod } from '../patient.api';
 import { downloadInvoice } from '../pdf';
+import { t } from '../../../../core/i18n/i18n';
 
 export interface PayDialogData {
   bill: Bill;
@@ -37,6 +38,8 @@ export interface PayDialogData {
   styleUrl: './pay-dialog.scss',
 })
 export class PayDialog implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly ref = inject<MatDialogRef<PayDialog, Bill>>(MatDialogRef);
   private readonly data = inject<PayDialogData>(MAT_DIALOG_DATA);
 

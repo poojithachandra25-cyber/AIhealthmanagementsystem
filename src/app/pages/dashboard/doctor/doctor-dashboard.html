@@ -1,22 +1,21 @@
 @if (store.loading() && !store.profile()) {
-  <div class="dash-card state"><mat-spinner diameter="28" /> Loading your schedule…</div>
+  <div class="dash-card state"><mat-spinner diameter="28" /> {{ t('Loading your schedule…') }}</div>
 } @else if (store.notLinked()) {
   <div class="dash-card link-card">
     <span class="link-icon"><mat-icon>link</mat-icon></span>
-    <h2>Your doctor profile isn't set up yet</h2>
+    <h2>{{ t('Your doctor profile isn\'t set up yet') }}</h2>
     <p>
-      Accounts are linked to the doctor profile the hospital admin registered with the same email.
-      No profile uses <strong>{{ email() }}</strong> yet. Ask the admin to add you (Admin → Doctors) with this
-      email, then check again.
+      {{ t('Accounts are linked to the doctor profile the hospital admin registered with the same email.') }}
+      {{ t('No profile uses {email} yet. Ask the admin to add you (Admin → Doctors) with this email, then check again.', { email: email() }) }}
     </p>
     <button type="button" class="primary" [disabled]="store.loading()" (click)="store.load()">
-      {{ store.loading() ? 'Checking…' : 'Check again' }}
+      {{ store.loading() ? t('Checking…') : t('Check again') }}
     </button>
   </div>
 } @else if (store.error()) {
   <div class="dash-card state">
     {{ store.error() }}
-    <button type="button" class="dash-link" (click)="store.load()">Try again</button>
+    <button type="button" class="dash-link" (click)="store.load()">{{ t('Try again') }}</button>
   </div>
 } @else {
   @switch (current()) {
@@ -36,9 +35,9 @@
       <section class="dash-kpis">
         @for (kpi of kpis(); track kpi.label) {
           <div class="dash-card kpi">
-            <span><mat-icon>{{ kpi.icon }}</mat-icon>{{ kpi.label }}</span>
+            <span><mat-icon>{{ kpi.icon }}</mat-icon>{{ t(kpi.label) }}</span>
             <strong>{{ kpi.value }}</strong>
-            <small>{{ kpi.note }}</small>
+            <small>{{ t(kpi.note) }}</small>
           </div>
         }
       </section>
@@ -46,8 +45,7 @@
       @if (store.needOutcome().length) {
         <a class="alert" routerLink="/dashboard" [queryParams]="{ view: 'myappointments' }">
           <mat-icon>pending_actions</mat-icon>
-          {{ store.needOutcome().length }} past visit{{ store.needOutcome().length === 1 ? '' : 's' }} still
-          need an outcome. Mark them completed or missed in My Appointments.
+          {{ tn(store.needOutcome().length, '{n} past visit still needs an outcome. Mark it completed or missed in My Appointments.', '{n} past visits still need an outcome. Mark them completed or missed in My Appointments.') }}
           <mat-icon class="go">arrow_forward</mat-icon>
         </a>
       }
@@ -55,12 +53,12 @@
       <section class="row">
         <div class="dash-card">
           <div class="dash-card-head">
-            <h2>Today's schedule</h2>
-            <a class="dash-link" routerLink="/dashboard" [queryParams]="{ view: 'myappointments' }">All appointments</a>
+            <h2>{{ t('Today\'s schedule') }}</h2>
+            <a class="dash-link" routerLink="/dashboard" [queryParams]="{ view: 'myappointments' }">{{ t('All appointments') }}</a>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
-              <thead><tr><th>Time</th><th>Patient</th><th>Reason</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th>{{ t('Time') }}</th><th>{{ t('Patient') }}</th><th>{{ t('Reason') }}</th><th>{{ t('Status') }}</th><th><span class="sr-only">{{ t('Actions') }}</span></th></tr></thead>
               <tbody>
                 @for (a of store.todays(); track a.id) {
                   <tr>
@@ -70,16 +68,16 @@
                       <small class="sub">{{ patientMeta(a.patientDob, a.patientGender) }}</small>
                     </td>
                     <td class="reason">{{ a.reason || '—' }}</td>
-                    <td><span class="status-pill" [class]="a.status">{{ a.status }}</span></td>
+                    <td><span class="status-pill" [class]="a.status">{{ t(a.status) }}</span></td>
                     <td>
                       <div class="actions">
-                        <button type="button" (click)="store.openCase(a.id, 'view')">View</button>
-                        <button type="button" class="update" [disabled]="a.status === 'cancelled'" (click)="store.openCase(a.id, 'update')">Update</button>
+                        <button type="button" (click)="store.openCase(a.id, 'view')">{{ t('View') }}</button>
+                        <button type="button" class="update" [disabled]="a.status === 'cancelled'" (click)="store.openCase(a.id, 'update')">{{ t('Update') }}</button>
                       </div>
                     </td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="5" class="muted">No appointments today.</td></tr>
+                  <tr><td colspan="5" class="muted">{{ t('No appointments today.') }}</td></tr>
                 }
               </tbody>
             </table>
@@ -89,22 +87,22 @@
         <div class="side">
           <div class="dash-card">
             <div class="dash-card-head">
-              <h2>Pending requests</h2>
-              <a class="dash-link" routerLink="/dashboard" [queryParams]="{ view: 'patients' }">Patients</a>
+              <h2>{{ t('Pending requests') }}</h2>
+              <a class="dash-link" routerLink="/dashboard" [queryParams]="{ view: 'patients' }">{{ t('Patients') }}</a>
             </div>
             @for (a of store.requests().slice(0, 4); track a.id) {
               <div class="list-row">
                 <div>
                   <strong>{{ a.patient }}</strong>
-                  <small>{{ fullDate(a.date) }} · {{ timeLabel(a.time) }}{{ a.type === 'emergency' ? ' · Emergency' : '' }}</small>
+                  <small>{{ fullDate(a.date) }} · {{ timeLabel(a.time) }}{{ a.type === 'emergency' ? ' · ' + t('Emergency') : '' }}</small>
                 </div>
                 <div class="actions">
-                  <button type="button" class="ok" [disabled]="store.busy() === a.id" (click)="store.setStatus(a, 'confirmed')">Confirm</button>
-                  <button type="button" class="no" [disabled]="store.busy() === a.id" (click)="store.setStatus(a, 'cancelled')">Cancel</button>
+                  <button type="button" class="ok" [disabled]="store.busy() === a.id" (click)="store.setStatus(a, 'confirmed')">{{ t('Confirm') }}</button>
+                  <button type="button" class="no" [disabled]="store.busy() === a.id" (click)="store.setStatus(a, 'cancelled')">{{ t('Cancel') }}</button>
                 </div>
               </div>
             } @empty {
-              <p class="muted"><mat-icon>verified</mat-icon> No requests waiting.</p>
+              <p class="muted"><mat-icon>verified</mat-icon> {{ t('No requests waiting.') }}</p>
             }
           </div>
 
@@ -114,7 +112,7 @@
                 @if (p.image && !photoFailed()) {
                   <img [src]="p.image" [alt]="p.name" (error)="photoFailed.set(true)" />
                 } @else {
-                  <img [src]="aiImage(p.name)" [alt]="'AI-generated image of ' + p.name" />
+                  <img [src]="aiImage(p.name)" [alt]="t('AI-generated image of {name}', { name: p.name })" />
                 }
                 <div>
                   <span class="dept">{{ p.department }}</span>
@@ -124,11 +122,11 @@
               </div>
               <div class="week">
                 @for (name of days; track $index) {
-                  <span [class.on]="works($index)">{{ name }}</span>
+                  <span [class.on]="works($index)">{{ t(name) }}</span>
                 }
               </div>
               <span class="hours"><mat-icon>schedule</mat-icon>{{ consulting() }}</span>
-              <a class="dash-link" routerLink="/dashboard" [queryParams]="{ view: 'availability' }">Edit availability</a>
+              <a class="dash-link" routerLink="/dashboard" [queryParams]="{ view: 'availability' }">{{ t('Edit availability') }}</a>
             </div>
           }
         </div>

@@ -32,6 +32,16 @@ router.get('/', async (req, res) => {
   res.json(profile);
 });
 
+/** Saves the dashboard language (EN | हिं toggle) for the signed-in user only. */
+router.put('/language', async (req, res) => {
+  const language = req.body?.language;
+  if (language !== 'en' && language !== 'hi') {
+    return res.status(400).json({ message: "Language must be 'en' or 'hi'." });
+  }
+  await pool.query('UPDATE users SET language = ? WHERE id = ?', [language, req.user.id]);
+  res.json({ language });
+});
+
 /** Updates personal details. Every field is sent; blank optional fields are cleared. */
 router.put('/', async (req, res) => {
   const body = req.body ?? {};

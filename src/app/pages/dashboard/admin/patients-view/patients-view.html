@@ -1,38 +1,37 @@
 <div class="dash-card">
   <div class="dash-card-head">
     <div>
-      <h2>Patients</h2>
+      <h2>{{ t('Patients') }}</h2>
       <small>
-        {{ totals().patients }} patient{{ totals().patients === 1 ? '' : 's' }} · {{ totals().appointments }}
-        appointments · {{ totals().active }} with upcoming visits
+        {{ t('{p} patients · {a} appointments · {u} with upcoming visits', { p: totals().patients, a: totals().appointments, u: totals().active }) }}
       </small>
     </div>
     <label class="search">
       <mat-icon>search</mat-icon>
-      <input type="search" placeholder="Search patient, email or doctor" aria-label="Search patients"
+      <input type="search" [placeholder]="t('Search patient, email or doctor')" [attr.aria-label]="t('Search patients')"
         [value]="query()" (input)="query.set($any($event.target).value)" />
     </label>
   </div>
 
   @if (loading()) {
-    <div class="state"><mat-spinner diameter="24" /> Loading patients…</div>
+    <div class="state"><mat-spinner diameter="24" /> {{ t('Loading patients…') }}</div>
   } @else if (error()) {
-    <div class="state">{{ error() }} <button type="button" class="dash-link" (click)="load()">Try again</button></div>
+    <div class="state">{{ error() }} <button type="button" class="dash-link" (click)="load()">{{ t('Try again') }}</button></div>
   } @else {
     <div class="dash-table-wrap">
       <table class="dash-table">
         <thead>
           <tr>
-            <th>Patient</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Doctor</th>
-            <th>Department</th>
-            <th>Date &amp; time</th>
-            <th>Type</th>
-            <th>Reason</th>
-            <th>Status</th>
-            <th>Payment</th>
+            <th>{{ t('Patient') }}</th>
+            <th>{{ t('Email') }}</th>
+            <th>{{ t('Phone') }}</th>
+            <th>{{ t('Doctor') }}</th>
+            <th>{{ t('Department') }}</th>
+            <th>{{ t('Date & time') }}</th>
+            <th>{{ t('Type') }}</th>
+            <th>{{ t('Reason') }}</th>
+            <th>{{ t('Status') }}</th>
+            <th>{{ t('Payment') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -47,7 +46,7 @@
                       <small>
                         {{ patientCode(r.p.id) }}{{ patientMeta(r.p.dateOfBirth, r.p.gender) ? ' · ' + patientMeta(r.p.dateOfBirth, r.p.gender) : '' }}{{ r.p.bloodGroup ? ' · ' + r.p.bloodGroup : '' }}
                       </small>
-                      <small>Joined {{ joined(r.p.createdAt) }}</small>
+                      <small>{{ t('Joined {date}', { date: joined(r.p.createdAt) }) }}</small>
                     </div>
                   </div>
                 </td>
@@ -60,21 +59,21 @@
                 <td class="doc">{{ a.doctor }}</td>
                 <td>{{ a.department }}</td>
                 <td>{{ fullDate(a.date) }} · {{ timeLabel(a.time) }}</td>
-                <td class="cap">{{ a.type }}</td>
+                <td class="cap">{{ t(a.type) }}</td>
                 <td class="reason" [title]="a.reason ?? ''">{{ a.reason || '—' }}</td>
-                <td><span class="status-pill" [class]="a.status">{{ a.status }}</span></td>
+                <td><span class="status-pill" [class]="a.status">{{ t(a.status) }}</span></td>
                 <td>
                   @if (a.billStatus) {
-                    <span class="status-pill" [class]="billMeta[a.billStatus].css">{{ billMeta[a.billStatus].label }}</span>
+                    <span class="status-pill" [class]="billMeta[a.billStatus].css">{{ t(billMeta[a.billStatus].label) }}</span>
                     @if (a.billTotal !== null) { <small>{{ money(a.billTotal) }}</small> }
                   } @else { — }
                 </td>
               } @else {
-                <td colspan="7" class="none">No appointments yet.</td>
+                <td colspan="7" class="none">{{ t('No appointments yet.') }}</td>
               }
             </tr>
           } @empty {
-            <tr><td colspan="10" class="none">{{ patients().length ? 'No patients match.' : 'No patients have signed up yet.' }}</td></tr>
+            <tr><td colspan="10" class="none">{{ patients().length ? t('No patients match.') : t('No patients have signed up yet.') }}</td></tr>
           }
         </tbody>
       </table>

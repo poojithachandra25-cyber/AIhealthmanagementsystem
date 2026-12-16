@@ -5,6 +5,7 @@ import { errorMessage } from '../../../../core/api';
 import { fromIso, fullDate, initialsOf, timeLabel } from '../../dashboard.data';
 import { DoctorAppointment, doctorApi, patientMeta, PatientRow } from '../doctor.api';
 import { DoctorStore } from '../doctor.store';
+import { t } from '../../../../core/i18n/i18n';
 
 /** Everyone who booked with this doctor; upcoming visits confirm/cancel inline: ?view=patients */
 @Component({
@@ -14,6 +15,8 @@ import { DoctorStore } from '../doctor.store';
   styleUrl: './patients-view.scss',
 })
 export class DoctorPatientsView {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   protected readonly store = inject(DoctorStore);
 
   protected readonly fullDate = (iso: string) => fullDate(fromIso(iso));

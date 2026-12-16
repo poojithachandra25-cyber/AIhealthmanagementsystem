@@ -6,6 +6,7 @@ import { fromIso, fullDate, initialsOf, timeLabel } from '../../dashboard.data';
 import { patientMeta } from '../../doctor/doctor.api';
 import { BILL_STATUS, money, patientCode } from '../../patient/patient.api';
 import { AdminPatient, adminApi } from '../admin.api';
+import { t } from '../../../../core/i18n/i18n';
 
 /** Every patient and their appointments with doctors: /dashboard?view=patients */
 @Component({
@@ -15,6 +16,8 @@ import { AdminPatient, adminApi } from '../admin.api';
   styleUrl: './patients-view.scss',
 })
 export class AdminPatientsView implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   protected readonly fullDate = (iso: string) => fullDate(fromIso(iso));
   protected readonly joined = (ts: string) => fullDate(new Date(ts.replace(' ', 'T')));
   protected readonly timeLabel = timeLabel;

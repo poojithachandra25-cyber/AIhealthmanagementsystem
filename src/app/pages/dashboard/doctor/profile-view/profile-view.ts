@@ -19,6 +19,7 @@ import { DAY_NAMES, fullDate, initialsOf, timeLabel } from '../../dashboard.data
 import { DoctorAccount, doctorApi } from '../doctor.api';
 import { DoctorStore } from '../doctor.store';
 import { aiDoctorImage } from '../../../../core/doctor-avatar';
+import { t } from '../../../../core/i18n/i18n';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const { newPassword, confirmPassword } = group.value as Record<string, string>;
@@ -40,6 +41,8 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   styleUrl: './profile-view.scss',
 })
 export class DoctorProfileView implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
   protected readonly aiImage = aiDoctorImage;
   private readonly auth = inject(AuthService);
@@ -120,7 +123,7 @@ export class DoctorProfileView implements OnInit {
       this.fill(saved);
       this.store.profile.update((p) => (p ? { ...p, intro: saved.doctor.intro } : p));
       this.auth.updateUser({ name: saved.account.name, email: saved.account.email, phone: saved.account.phone ?? '' });
-      this.notify.success('Your profile has been updated.');
+      this.notify.success(t('Your profile has been updated.'));
     } catch (err) {
       this.notify.error(errorMessage(err));
     } finally {

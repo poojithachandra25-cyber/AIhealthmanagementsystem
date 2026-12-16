@@ -7,6 +7,7 @@ import { NotifyService } from '../../../../core/notify.service';
 import { timeLabel } from '../../dashboard.data';
 import { doctorApi } from '../doctor.api';
 import { DoctorStore } from '../doctor.store';
+import { t, tk } from '../../../../core/i18n/i18n';
 
 interface DayRow {
   day: number;
@@ -16,7 +17,7 @@ interface DayRow {
   end: string;
 }
 
-const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const NAMES = [tk('Sunday'), tk('Monday'), tk('Tuesday'), tk('Wednesday'), tk('Thursday'), tk('Friday'), tk('Saturday')];
 const pad = (n: number) => String(n).padStart(2, '0');
 const toMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 /** 06:00 … 22:00 in 30-minute steps. */
@@ -30,6 +31,8 @@ const TIMES = Array.from({ length: 33 }, (_, i) => `${pad(6 + Math.floor(i / 2))
   styleUrl: './availability-view.scss',
 })
 export class DoctorAvailabilityView {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly notify = inject(NotifyService);
   protected readonly store = inject(DoctorStore);
 
@@ -53,6 +56,9 @@ export class DoctorAvailabilityView {
       .filter((r) => r.on && toMinutes(r.end) - toMinutes(r.start) < this.slotMinutes())
       .map((r) => r.name),
   );
+
+  /** Day names with a problem, in the current language. */
+  protected readonly problemDays = computed(() => this.problems().map((name) => t(name)).join(', '));
 
   protected readonly summary = computed(() => {
     const on = this.rows().filter((r) => r.on);
@@ -113,9 +119,12 @@ export class DoctorAvailabilityView {
       const { availability, outsideHours } = await doctorApi.saveAvailability(this.slotMinutes(), days);
       this.store.profile.update((p) => (p ? { ...p, availability } : p));
       this.notify.success(
-        'Availability saved. Patients now see your new days and times.' +
+        t('Availability saved. Patients now see your new days and times.') +
           (outsideHours
-            ? ` ${outsideHours} booked appointment${outsideHours === 1 ? ' falls' : 's fall'} outside these hours and stay booked.`
+            ? ' ' +
+              (outsideHours === 1
+                ? t('1 booked appointment falls outside these hours and stays booked.')
+                : t('{n} booked appointments fall outside these hours and stay booked.', { n: outsideHours }))
             : ''),
       );
     } catch (err) {

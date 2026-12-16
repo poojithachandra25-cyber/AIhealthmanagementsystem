@@ -1,4 +1,5 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { t, tk } from '../../../core/i18n/i18n';
 
 export interface MonthBucket {
   label: string;
@@ -11,9 +12,9 @@ type SeriesKey = 'completed' | 'upcoming' | 'cancelled';
 
 // Validated categorical slots 1–3 (dataviz reference palette, light surface).
 const SERIES: { key: SeriesKey; label: string; color: string }[] = [
-  { key: 'completed', label: 'Completed', color: '#2a78d6' },
-  { key: 'upcoming', label: 'Upcoming', color: '#eb6834' },
-  { key: 'cancelled', label: 'Cancelled', color: '#1baf7a' },
+  { key: 'completed', label: tk('Completed'), color: '#2a78d6' },
+  { key: 'upcoming', label: tk('Upcoming'), color: '#eb6834' },
+  { key: 'cancelled', label: tk('Cancelled'), color: '#1baf7a' },
 ];
 
 const H = 250;
@@ -35,22 +36,22 @@ const topRounded = (x: number, y: number, w: number, h: number) => {
   template: `
     <div class="legend">
       <div class="tile">
-        <span><i class="dot all"></i>All</span>
+        <span><i class="dot all"></i>{{ t('All') }}</span>
         <strong>{{ totals().all }}</strong>
       </div>
       @for (s of series; track s.key) {
         <div class="tile">
-          <span><i class="dot" [style.background]="s.color"></i>{{ s.label }}</span>
+          <span><i class="dot" [style.background]="s.color"></i>{{ t(s.label) }}</span>
           <strong>{{ totals()[s.key] }}</strong>
         </div>
       }
     </div>
 
     <div class="plot" #plot (mouseleave)="hover.set(null)">
-      <svg [attr.viewBox]="'0 0 ' + w() + ' ' + h" role="img" aria-label="Appointments per month by status">
-        @for (t of ticks(); track t.value) {
-          <line [attr.x1]="pad.left" [attr.x2]="w() - pad.right" [attr.y1]="t.y" [attr.y2]="t.y" class="grid" />
-          <text [attr.x]="pad.left - 8" [attr.y]="t.y + 4" class="axis" text-anchor="end">{{ t.value }}</text>
+      <svg [attr.viewBox]="'0 0 ' + w() + ' ' + h" role="img" [attr.aria-label]="t('Appointments per month by status')">
+        @for (tick of ticks(); track tick.value) {
+          <line [attr.x1]="pad.left" [attr.x2]="w() - pad.right" [attr.y1]="tick.y" [attr.y2]="tick.y" class="grid" />
+          <text [attr.x]="pad.left - 8" [attr.y]="tick.y + 4" class="axis" text-anchor="end">{{ tick.value }}</text>
         }
         @for (col of columns(); track col.label; let i = $index) {
           <g [class.dim]="hover() !== null && hover() !== i">
@@ -58,7 +59,7 @@ const topRounded = (x: number, y: number, w: number, h: number) => {
               <path [attr.d]="seg.d" [attr.fill]="seg.color" />
             }
           </g>
-          <text [attr.x]="col.cx" [attr.y]="h - 8" class="axis" text-anchor="middle">{{ col.label }}</text>
+          <text [attr.x]="col.cx" [attr.y]="h - 8" class="axis" text-anchor="middle">{{ t(col.label) }}</text>
           <rect
             class="hit"
             [attr.x]="col.cx - col.cw / 2"
@@ -73,20 +74,20 @@ const topRounded = (x: number, y: number, w: number, h: number) => {
       @if (hover() !== null) {
         @let col = columns()[hover()!];
         <div class="tip" [class.flip]="col.cx > w() / 2" [style.left.px]="col.cx">
-          <strong>{{ col.label }}</strong>
+          <strong>{{ t(col.label) }}</strong>
           @for (s of series; track s.key) {
-            <span><i class="dot" [style.background]="s.color"></i>{{ s.label }}<b>{{ col.data[s.key] }}</b></span>
+            <span><i class="dot" [style.background]="s.color"></i>{{ t(s.label) }}<b>{{ col.data[s.key] }}</b></span>
           }
-          <span class="sum">Total<b>{{ col.total }}</b></span>
+          <span class="sum">{{ t('Total') }}<b>{{ col.total }}</b></span>
         </div>
       }
     </div>
 
     <table class="sr-only">
-      <caption>Appointments per month</caption>
-      <tr><th>Month</th>@for (s of series; track s.key) {<th>{{ s.label }}</th>}</tr>
+      <caption>{{ t('Appointments per month') }}</caption>
+      <tr><th>{{ t('Month') }}</th>@for (s of series; track s.key) {<th>{{ t(s.label) }}</th>}</tr>
       @for (m of data(); track m.label) {
-        <tr><td>{{ m.label }}</td><td>{{ m.completed }}</td><td>{{ m.upcoming }}</td><td>{{ m.cancelled }}</td></tr>
+        <tr><td>{{ t(m.label) }}</td><td>{{ m.completed }}</td><td>{{ m.upcoming }}</td><td>{{ m.cancelled }}</td></tr>
       }
     </table>
   `,
@@ -117,6 +118,8 @@ const topRounded = (x: number, y: number, w: number, h: number) => {
   `,
 })
 export class ApptChart {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   readonly data = input.required<MonthBucket[]>();
 
   protected readonly series = SERIES;

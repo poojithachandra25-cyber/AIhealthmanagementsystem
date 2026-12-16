@@ -25,6 +25,7 @@ import {
 } from '../doctor.api';
 import type { DoctorStore } from '../doctor.store';
 import { PrescriptionForm } from '../prescription-form/prescription-form';
+import { t, tk } from '../../../../core/i18n/i18n';
 
 export interface CaseDialogData {
   appointmentId: number;
@@ -34,10 +35,10 @@ export interface CaseDialogData {
 }
 
 const ACTIONS: Partial<Record<AppointmentStatus, { label: string; icon: string }>> = {
-  confirmed: { label: 'Confirm', icon: 'check_circle' },
-  completed: { label: 'Mark completed', icon: 'task_alt' },
-  missed: { label: 'Mark missed', icon: 'person_off' },
-  cancelled: { label: 'Cancel', icon: 'cancel' },
+  confirmed: { label: tk('Confirm'), icon: 'check_circle' },
+  completed: { label: tk('Mark completed'), icon: 'task_alt' },
+  missed: { label: tk('Mark missed'), icon: 'person_off' },
+  cancelled: { label: tk('Cancel'), icon: 'cancel' },
 };
 
 @Component({
@@ -56,6 +57,8 @@ const ACTIONS: Partial<Record<AppointmentStatus, { label: string; icon: string }
   styleUrl: './case-dialog.scss',
 })
 export class CaseDialog implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly ref = inject<MatDialogRef<CaseDialog, DoctorAppointment>>(MatDialogRef);
   private readonly notify = inject(NotifyService);
   private readonly dialog = inject(MatDialog);
@@ -148,11 +151,11 @@ export class CaseDialog implements OnInit {
     this.reportFileError.set('');
     if (!file) return;
     if (!UPLOAD_TYPES.includes(file.type)) {
-      this.reportFileError.set('Choose a PDF, PNG or JPG file.');
+      this.reportFileError.set(t('Choose a PDF, PNG or JPG file.'));
       return;
     }
     if (file.size > UPLOAD_MAX_BYTES) {
-      this.reportFileError.set(`That file is ${fileSize(file.size)}. The limit is 5 MB.`);
+      this.reportFileError.set(t('That file is {size}. The limit is 5 MB.', { size: fileSize(file.size) }));
       return;
     }
     this.reportFile.set(file);
@@ -173,7 +176,7 @@ export class CaseDialog implements OnInit {
       this.reportTitle.set('');
       this.reportDetails.set('');
       this.reportFile.set(null);
-      this.notify.success(`Lab report "${record.title}" added to the patient's records.`);
+      this.notify.success(t('Lab report "{title}" added to the patient\'s records.', { title: record.title }));
     } catch (err) {
       this.notify.error(errorMessage(err));
     } finally {
@@ -220,8 +223,8 @@ export class CaseDialog implements OnInit {
     const id = this.data.appointmentId;
     openReportViewer(this.dialog, {
       title: u.title,
-      kind: 'Uploaded by the patient',
-      meta: [`Report date ${fullDate(fromIso(u.date))}`],
+      kind: t('Uploaded by the patient'),
+      meta: [t('Report date {date}', { date: fullDate(fromIso(u.date)) })],
       details: u.notes,
       file: {
         url: doctorApi.uploadFileUrl(id, u.id),

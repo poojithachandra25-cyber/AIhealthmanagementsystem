@@ -9,6 +9,7 @@ import { PatientStore } from '../patient.store';
 import { downloadRecord } from '../pdf';
 import { ReportUploads } from '../report-uploads/report-uploads';
 import { openReportViewer } from '../../report-viewer';
+import { t } from '../../../../core/i18n/i18n';
 
 type Filter = 'all' | RecordType;
 
@@ -20,6 +21,8 @@ type Filter = 'all' | RecordType;
   styleUrl: './records-view.scss',
 })
 export class RecordsView {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly auth = inject(AuthService);
   private readonly notify = inject(NotifyService);
   private readonly dialog = inject(MatDialog);
@@ -44,7 +47,7 @@ export class RecordsView {
   );
 
   protected label(f: Filter): string {
-    return f === 'all' ? 'All' : RECORD_META[f].label;
+    return t(f === 'all' ? 'All' : RECORD_META[f].label);
   }
 
   /** Opens a record whose doctor attached the report file (e.g. a lab report PDF or scan). */
@@ -78,7 +81,7 @@ export class RecordsView {
     try {
       await downloadRecord(r, user);
     } catch {
-      this.notify.error('Could not create the PDF. Please try again.');
+      this.notify.error(t('Could not create the PDF. Please try again.'));
     } finally {
       this.downloading.set(null);
     }

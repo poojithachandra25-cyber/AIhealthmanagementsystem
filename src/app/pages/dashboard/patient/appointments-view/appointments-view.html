@@ -1,19 +1,19 @@
 <div class="dash-card">
   <div class="dash-card-head head">
     <div>
-      <h2>My appointments</h2>
-      <small>Every visit you have booked, with its status and payment.</small>
+      <h2>{{ t('My appointments') }}</h2>
+      <small>{{ t('Every visit you have booked, with its status and payment.') }}</small>
     </div>
     <a class="book" routerLink="/dashboard" [queryParams]="{ view: 'book' }">
-      <mat-icon>add</mat-icon>Book appointment
+      <mat-icon>add</mat-icon>{{ t('Book appointment') }}
     </a>
   </div>
 
   <div class="toolbar">
-    <div class="segmented" role="tablist" aria-label="Filter appointments">
-      @for (t of tabs(); track t.id) {
-        <button type="button" role="tab" [class.active]="tab() === t.id" (click)="tab.set(t.id)">
-          {{ t.label }} ({{ t.count }})
+    <div class="segmented" role="tablist" [attr.aria-label]="t('Filter appointments')">
+      @for (tick of tabs(); track tick.id) {
+        <button type="button" role="tab" [class.active]="tab() === tick.id" (click)="tab.set(tick.id)">
+          {{ t(tick.label) }} ({{ tick.count }})
         </button>
       }
     </div>
@@ -21,8 +21,8 @@
       <mat-icon>search</mat-icon>
       <input
         type="search"
-        placeholder="Search doctor, department or reason"
-        aria-label="Search appointments"
+        [placeholder]="t('Search doctor, department or reason')"
+        [attr.aria-label]="t('Search appointments')"
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
@@ -33,14 +33,14 @@
     <table class="dash-table">
       <thead>
         <tr>
-          <th>Doctor</th>
-          <th>Department</th>
-          <th>Date &amp; time</th>
-          <th>Type</th>
-          <th>Reason</th>
-          <th>Status</th>
-          <th>Payment</th>
-          <th><span class="sr-only">Actions</span></th>
+          <th>{{ t('Doctor') }}</th>
+          <th>{{ t('Department') }}</th>
+          <th>{{ t('Date & time') }}</th>
+          <th>{{ t('Type') }}</th>
+          <th>{{ t('Reason') }}</th>
+          <th>{{ t('Status') }}</th>
+          <th>{{ t('Payment') }}</th>
+          <th><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -57,12 +57,12 @@
             </td>
             <td>{{ a.department }}</td>
             <td>{{ fullDate(a.date) }} · {{ timeLabel(a.time) }}</td>
-            <td><span class="type" [class.emergency]="a.type === 'emergency'">{{ a.type }}</span></td>
+            <td><span class="type" [class.emergency]="a.type === 'emergency'">{{ t(a.type) }}</span></td>
             <td class="reason" [title]="a.reason ?? ''">{{ a.reason || '—' }}</td>
-            <td><span class="status-pill" [class]="a.status">{{ a.status }}</span></td>
+            <td><span class="status-pill" [class]="a.status">{{ t(a.status) }}</span></td>
             <td>
               @if (a.billStatus) {
-                <span class="status-pill" [class]="billMeta[a.billStatus].css">{{ billMeta[a.billStatus].label }}</span>
+                <span class="status-pill" [class]="billMeta[a.billStatus].css">{{ t(billMeta[a.billStatus].label) }}</span>
                 @if (a.billTotal !== null) {
                   <small>{{ money(a.billTotal) }}</small>
                 }
@@ -73,7 +73,7 @@
             <td>
               <div class="actions">
                 @if (canPay(a)) {
-                  <button type="button" class="pay" (click)="payNow(a)"><mat-icon>lock</mat-icon>Pay</button>
+                  <button type="button" class="pay" (click)="payNow(a)"><mat-icon>lock</mat-icon>{{ t('Pay') }}</button>
                 }
                 @if (isUpcoming(a)) {
                   <button
@@ -82,7 +82,7 @@
                     [disabled]="store.cancelling() === a.id"
                     (click)="store.cancel(a)"
                   >
-                    <mat-icon>event_busy</mat-icon>Cancel
+                    <mat-icon>event_busy</mat-icon>{{ t('Cancel') }}
                   </button>
                 }
               </div>
@@ -91,7 +91,7 @@
         } @empty {
           <tr>
             <td colspan="8" class="empty">
-              {{ store.appointments().length ? 'No appointments match.' : 'You have not booked any appointments yet.' }}
+              {{ store.appointments().length ? t('No appointments match.') : t('You have not booked any appointments yet.') }}
             </td>
           </tr>
         }

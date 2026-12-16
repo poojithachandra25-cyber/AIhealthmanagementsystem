@@ -1,36 +1,36 @@
 <section class="dash-kpis">
   <div class="dash-card kpi">
-    <span><mat-icon>paid</mat-icon>Total paid</span>
+    <span><mat-icon>paid</mat-icon>{{ t('Total paid') }}</span>
     <strong>{{ money(totals().paid) }}</strong>
-    <small>Successful payments, incl. GST</small>
+    <small>{{ t('Successful payments, incl. GST') }}</small>
   </div>
   <div class="dash-card kpi">
-    <span><mat-icon>pending_actions</mat-icon>Amount due</span>
+    <span><mat-icon>pending_actions</mat-icon>{{ t('Amount due') }}</span>
     <strong>{{ money(totals().due) }}</strong>
-    <small>{{ totals().dueCount }} bill{{ totals().dueCount === 1 ? '' : 's' }} to pay</small>
+    <small>{{ tn(totals().dueCount, '{n} bill to pay', '{n} bills to pay') }}</small>
   </div>
   <div class="dash-card kpi">
-    <span><mat-icon>error_outline</mat-icon>Failed payments</span>
+    <span><mat-icon>error_outline</mat-icon>{{ t('Failed payments') }}</span>
     <strong>{{ totals().failed }}</strong>
-    <small>{{ totals().failed ? 'See the reason in the list below' : 'None' }}</small>
+    <small>{{ totals().failed ? t('See the reason in the list below') : t('None') }}</small>
   </div>
   <div class="dash-card kpi">
-    <span><mat-icon>receipt_long</mat-icon>Invoices</span>
+    <span><mat-icon>receipt_long</mat-icon>{{ t('Invoices') }}</span>
     <strong>{{ store.bills().length }}</strong>
-    <small>One per appointment</small>
+    <small>{{ t('One per appointment') }}</small>
   </div>
 </section>
 
 <div class="dash-card">
   <div class="dash-card-head">
     <div>
-      <h2>Billing &amp; payments</h2>
-      <small>Consultation fees with GST, and the status of each payment.</small>
+      <h2>{{ t('Billing & payments') }}</h2>
+      <small>{{ t('Consultation fees with GST, and the status of each payment.') }}</small>
     </div>
-    <div class="segmented" role="tablist" aria-label="Filter by status">
+    <div class="segmented" role="tablist" [attr.aria-label]="t('Filter by status')">
       @for (f of filters; track f.id) {
         <button type="button" role="tab" [class.active]="filter() === f.id" (click)="filter.set(f.id)">
-          {{ f.label }}
+          {{ t(f.label) }}
         </button>
       }
     </div>
@@ -40,13 +40,13 @@
     <table class="dash-table">
       <thead>
         <tr>
-          <th>Invoice</th>
-          <th>Doctor</th>
-          <th>Visit</th>
-          <th>Fee + GST</th>
-          <th>Total</th>
-          <th>Payment</th>
-          <th><span class="sr-only">Actions</span></th>
+          <th>{{ t('Invoice') }}</th>
+          <th>{{ t('Doctor') }}</th>
+          <th>{{ t('Visit') }}</th>
+          <th>{{ t('Fee + GST') }}</th>
+          <th>{{ t('Total') }}</th>
+          <th>{{ t('Payment') }}</th>
+          <th><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -54,7 +54,7 @@
           <tr>
             <td>
               <strong class="inv">{{ b.invoiceNo }}</strong>
-              <small>{{ b.type === 'emergency' ? 'Emergency' : 'Regular' }}</small>
+              <small>{{ b.type === 'emergency' ? t('Emergency') : t('Regular') }}</small>
             </td>
             <td>
               <span class="doc">{{ b.doctor }}</span>
@@ -64,7 +64,7 @@
             <td class="muted">{{ money(b.fee) }} + {{ money(b.gst) }}</td>
             <td><strong>{{ money(b.total) }}</strong></td>
             <td>
-              <span class="status-pill" [class]="statusMeta[b.status].css">{{ statusMeta[b.status].label }}</span>
+              <span class="status-pill" [class]="statusMeta[b.status].css">{{ t(statusMeta[b.status].label) }}</span>
               @if (b.methodDetail) {
                 <small>{{ b.methodDetail }}</small>
               }
@@ -75,7 +75,7 @@
             <td>
               <div class="actions">
                 <button type="button" (click)="invoice(b)" [attr.aria-label]="'Download invoice ' + b.invoiceNo">
-                  <mat-icon>download</mat-icon>Invoice
+                  <mat-icon>download</mat-icon>{{ t('Invoice') }}
                 </button>
               </div>
             </td>
@@ -83,7 +83,7 @@
         } @empty {
           <tr>
             <td colspan="7" class="empty">
-              {{ store.bills().length ? 'No bills with this status.' : 'No bills yet. Bills appear here when you book an appointment.' }}
+              {{ store.bills().length ? t('No bills with this status.') : t('No bills yet. Bills appear here when you book an appointment.') }}
             </td>
           </tr>
         }
@@ -94,6 +94,5 @@
 
 <p class="sample-note">
   <mat-icon>info_outline</mat-icon>
-  Payments use a demo gateway. No real money is charged. Paid bills for cancelled appointments
-  are marked Refunded.
+  {{ t('Payments use a demo gateway. No real money is charged. Paid bills for cancelled appointments are marked Refunded.') }}
 </p>

@@ -11,6 +11,7 @@ import { DoctorStore } from './doctor.store';
 import { DoctorPatientsView } from './patients-view/patients-view';
 import { DoctorProfileView } from './profile-view/profile-view';
 import { aiDoctorImage } from '../../../core/doctor-avatar';
+import { t, tk, tn } from '../../../core/i18n/i18n';
 
 /** Views reachable from the doctor side menu, as `/dashboard?view=…`. */
 const VIEWS = ['myappointments', 'patients', 'availability', 'profile'] as const;
@@ -32,6 +33,9 @@ type DoctorView = 'overview' | (typeof VIEWS)[number];
   styleUrl: './doctor-dashboard.scss',
 })
 export class DoctorDashboard implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
+  protected readonly tn = tn;
   /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
   protected readonly aiImage = aiDoctorImage;
   private readonly auth = inject(AuthService);
@@ -61,36 +65,36 @@ export class DoctorDashboard implements OnInit {
     return [
       {
         icon: 'today',
-        label: "Today's appointments",
+        label: tk("Today's appointments"),
         value: today.filter((a) => a.status !== 'cancelled').length,
-        note: `${today.filter((a) => a.status === 'completed').length} completed`,
+        note: t('{n} completed', { n: today.filter((a) => a.status === 'completed').length }),
       },
       {
         icon: 'pending_actions',
-        label: 'Pending requests',
+        label: tk('Pending requests'),
         value: this.store.requests().length,
-        note: this.store.requests().length ? 'Awaiting your confirmation' : 'All caught up',
+        note: this.store.requests().length ? t('Awaiting your confirmation') : t('All caught up'),
       },
       {
         icon: 'event_upcoming',
-        label: 'Upcoming',
+        label: tk('Upcoming'),
         value: upcoming.length,
-        note: next ? `Next on ${shortDate(fromIso(next.date))}` : 'Nothing scheduled',
+        note: next ? t('Next on {date}', { date: shortDate(fromIso(next.date)) }) : t('Nothing scheduled'),
       },
       {
         icon: 'groups',
-        label: 'Patients seen',
+        label: tk('Patients seen'),
         value: seen.size,
-        note: `${patients.size} patient${patients.size === 1 ? '' : 's'} booked in total`,
+        note: tn(patients.size, '{n} patient booked in total', '{n} patients booked in total'),
       },
     ];
   });
 
   protected readonly consulting = computed(() => {
     const a = this.store.profile()?.availability ?? [];
-    if (!a.length) return 'No consulting hours set';
+    if (!a.length) return t('No consulting hours set');
     const same = a.every((x) => x.start === a[0].start && x.end === a[0].end);
-    return same ? `${timeLabel(a[0].start)} – ${timeLabel(a[0].end)}` : 'Hours vary by day';
+    return same ? `${timeLabel(a[0].start)} – ${timeLabel(a[0].end)}` : t('Hours vary by day');
   });
 
   protected readonly email = computed(() => this.auth.user()?.email ?? '');

@@ -5,6 +5,7 @@ import { errorMessage } from '../../../core/api';
 import { NotifyService } from '../../../core/notify.service';
 import { confirmCancel } from '../confirm-dialog';
 import { AppointmentStatus, dayLabel, fromIso, isoDate } from '../dashboard.data';
+import { t } from '../../../core/i18n/i18n';
 import { CaseDialog, CaseDialogData } from './case-dialog/case-dialog';
 import { DoctorAppointment, doctorApi, DoctorProfile, hasStarted } from './doctor.api';
 
@@ -77,7 +78,7 @@ export class DoctorStore {
         date: a.date,
         time: a.time,
         // Doctor cancellations always refund the patient (server: settleOnCancel).
-        note: { tone: 'info', text: 'If the patient has paid, the full amount will be refunded.' },
+        note: { tone: 'info', text: t('If the patient has paid, the full amount will be refunded.') },
       }))
     ) {
       return false;
@@ -86,7 +87,13 @@ export class DoctorStore {
     try {
       const updated = await doctorApi.setStatus(a.id, status);
       this.upsert(updated);
-      this.notify.success(`${a.patient}'s appointment on ${dayLabel(fromIso(a.date))} is now ${updated.status}.`);
+      this.notify.success(
+        t("{patient}'s appointment on {date} is now {status}.", {
+          patient: a.patient,
+          date: dayLabel(fromIso(a.date)),
+          status: t(updated.status),
+        }),
+      );
       return true;
     } catch (err) {
       this.notify.error(errorMessage(err));

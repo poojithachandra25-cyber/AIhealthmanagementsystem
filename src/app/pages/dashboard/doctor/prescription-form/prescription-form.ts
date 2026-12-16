@@ -13,6 +13,7 @@ import {
   Medicine,
   SUGGESTED_TESTS,
 } from '../doctor.api';
+import { t } from '../../../../core/i18n/i18n';
 
 const blankMedicine = (): Medicine => ({ name: '', dosage: '', frequency: '', duration: '' });
 
@@ -27,6 +28,8 @@ const blankMedicine = (): Medicine => ({ name: '', dosage: '', frequency: '', du
   styleUrl: './prescription-form.scss',
 })
 export class PrescriptionForm implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly notify = inject(NotifyService);
 
   readonly appointment = input.required<DoctorAppointment>();
@@ -96,7 +99,7 @@ export class PrescriptionForm implements OnInit {
     if (!this.diagnosis().trim() || this.saving()) return;
     const medicines = this.medicines().filter((m) => m.name.trim() || m.dosage.trim() || m.frequency.trim() || m.duration.trim());
     if (medicines.some((m) => !m.name.trim())) {
-      this.notify.error('Every medicine needs a name, or remove the empty row.');
+      this.notify.error(t('Every medicine needs a name, or remove the empty row.'));
       return;
     }
     this.saving.set(true);
@@ -114,8 +117,8 @@ export class PrescriptionForm implements OnInit {
       });
       this.notify.success(
         complete
-          ? 'Prescription saved and the visit marked completed. The patient can see it now.'
-          : "Prescription saved to the patient's medical records.",
+          ? t('Prescription saved and the visit marked completed. The patient can see it now.')
+          : t("Prescription saved to the patient's medical records."),
       );
       this.saved.emit(result);
     } catch (err) {

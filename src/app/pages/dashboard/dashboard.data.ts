@@ -1,3 +1,5 @@
+import { dateLocale, tk } from '../../core/i18n/i18n';
+
 // Dashboard navigation, date helpers and the sample content still shown on the
 // admin view. The patient and doctor views are live.
 // Sample dates are relative to today so the dashboard never looks stale.
@@ -22,13 +24,14 @@ export const daysFromToday = (days: number): Date => {
   return d;
 };
 
-const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', options);
+// Dates follow the dashboard language (Hindi month names, Latin digits).
+const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(dateLocale(), options);
 export const shortDate = (d: Date) => fmt({ day: 'numeric', month: 'short' }).format(d);
 export const fullDate = (d: Date) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(d);
 export const dayLabel = (d: Date) => fmt({ weekday: 'short', day: 'numeric', month: 'short' }).format(d);
 
 // Shared by the patient and doctor views. Dates travel as YYYY-MM-DD, times as 24h HH:MM.
-export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const DAY_NAMES = [tk('Sun'), tk('Mon'), tk('Tue'), tk('Wed'), tk('Thu'), tk('Fri'), tk('Sat')];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -63,30 +66,30 @@ export const initialsOf = (name: string) =>
 export const NAV: Record<'patient' | 'doctor' | 'admin', NavItem[]> = {
   patient: [
     // Each item is its own view (Specs/patientdashboard.md), so nothing scrolls the overview.
-    { icon: 'dashboard', label: 'Dashboard', link: '/dashboard' },
-    { icon: 'event_available', label: 'Book Appointment', link: '/dashboard?view=book' },
-    { icon: 'event_note', label: 'My Appointments', link: '/dashboard?view=myappointments' },
-    { icon: 'folder_shared', label: 'Medical Records', link: '/dashboard?view=records' },
-    { icon: 'receipt_long', label: 'Billing & Payments', link: '/dashboard?view=billing' },
-    { icon: 'manage_accounts', label: 'Profile & Settings', link: '/dashboard?view=profile' },
-    { icon: 'logout', label: 'Logout', action: 'logout' },
+    { icon: 'dashboard', label: tk('Dashboard'), link: '/dashboard' },
+    { icon: 'event_available', label: tk('Book Appointment'), link: '/dashboard?view=book' },
+    { icon: 'event_note', label: tk('My Appointments'), link: '/dashboard?view=myappointments' },
+    { icon: 'folder_shared', label: tk('Medical Records'), link: '/dashboard?view=records' },
+    { icon: 'receipt_long', label: tk('Billing & Payments'), link: '/dashboard?view=billing' },
+    { icon: 'manage_accounts', label: tk('Profile & Settings'), link: '/dashboard?view=profile' },
+    { icon: 'logout', label: tk('Logout'), action: 'logout' },
   ],
   doctor: [
     // Each item is its own view (Specs/doctordashboard.md).
-    { icon: 'dashboard', label: 'Dashboard', link: '/dashboard' },
-    { icon: 'event_note', label: 'My Appointments', link: '/dashboard?view=myappointments' },
-    { icon: 'groups', label: 'Patients', link: '/dashboard?view=patients' },
-    { icon: 'event_available', label: 'Availability', link: '/dashboard?view=availability' },
-    { icon: 'badge', label: 'Profile', link: '/dashboard?view=profile' },
-    { icon: 'logout', label: 'Logout', action: 'logout' },
+    { icon: 'dashboard', label: tk('Dashboard'), link: '/dashboard' },
+    { icon: 'event_note', label: tk('My Appointments'), link: '/dashboard?view=myappointments' },
+    { icon: 'groups', label: tk('Patients'), link: '/dashboard?view=patients' },
+    { icon: 'event_available', label: tk('Availability'), link: '/dashboard?view=availability' },
+    { icon: 'badge', label: tk('Profile'), link: '/dashboard?view=profile' },
+    { icon: 'logout', label: tk('Logout'), action: 'logout' },
   ],
   admin: [
     // Each item is its own view (Specs/admindashboard.md).
-    { icon: 'dashboard', label: 'Dashboard', link: '/dashboard' },
-    { icon: 'medical_services', label: 'Doctors', link: '/dashboard?view=doctors' },
-    { icon: 'groups', label: 'Patients', link: '/dashboard?view=patients' },
-    { icon: 'payments', label: 'Revenue', link: '/dashboard?view=revenue' },
-    { icon: 'logout', label: 'Logout', action: 'logout' },
+    { icon: 'dashboard', label: tk('Dashboard'), link: '/dashboard' },
+    { icon: 'medical_services', label: tk('Doctors'), link: '/dashboard?view=doctors' },
+    { icon: 'groups', label: tk('Patients'), link: '/dashboard?view=patients' },
+    { icon: 'payments', label: tk('Revenue'), link: '/dashboard?view=revenue' },
+    { icon: 'logout', label: tk('Logout'), action: 'logout' },
   ],
 };
 

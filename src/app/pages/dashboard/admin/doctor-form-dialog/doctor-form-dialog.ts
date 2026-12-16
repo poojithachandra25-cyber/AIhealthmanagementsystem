@@ -19,6 +19,7 @@ import {
   PHOTO_MAX_BYTES,
   PHOTO_TYPES,
 } from '../admin.api';
+import { t } from '../../../../core/i18n/i18n';
 
 export interface DoctorFormData {
   departments: AdminDepartment[];
@@ -43,85 +44,84 @@ export interface DoctorFormData {
     MatSelectModule,
   ],
   template: `
-    <h2 mat-dialog-title>{{ editing ? 'Edit ' + data.doctor!.name : 'Add a doctor' }}</h2>
+    <h2 mat-dialog-title>{{ editing ? t('Edit {name}', { name: data.doctor!.name }) : t('Add a doctor') }}</h2>
     <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <mat-dialog-content>
         @if (!editing) {
           <p class="lead">
             <mat-icon>info_outline</mat-icon>
-            The doctor creates their account at Sign up → Doctor using <strong>this email</strong>; it is linked to
-            this profile automatically. They start with Mon–Fri, 10 AM–2 PM, which they can change under Availability.
+            {{ t('The doctor creates their account at Sign up → Doctor using this email; it is linked to this profile automatically. They start with Mon–Fri, 10 AM–2 PM, which they can change under Availability.') }}
           </p>
         } @else if (data.doctor!.hasAccount) {
           <p class="lead">
             <mat-icon>info_outline</mat-icon>
-            This doctor has an account. Changing the email also changes the email they log in with.
+            {{ t('This doctor has an account. Changing the email also changes the email they log in with.') }}
           </p>
         } @else {
           <p class="lead">
             <mat-icon>info_outline</mat-icon>
-            This doctor hasn't created an account yet. They sign up as a Doctor with the email below.
+            {{ t('This doctor hasn\\'t created an account yet. They sign up as a Doctor with the email below.') }}
           </p>
         }
         <div class="grid">
           <mat-form-field appearance="outline" class="wide">
-            <mat-label>Full name</mat-label>
-            <input matInput formControlName="name" placeholder="Dr. Asha Verma" />
-            @if (form.controls.name.invalid) { <mat-error>Name is required</mat-error> }
+            <mat-label>{{ t('Full name') }}</mat-label>
+            <input matInput formControlName="name" [placeholder]="t('Dr. Asha Verma')" />
+            @if (form.controls.name.invalid) { <mat-error>{{ t('Name is required') }}</mat-error> }
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Email (used to sign up)</mat-label>
+            <mat-label>{{ t('Email (used to sign up)') }}</mat-label>
             <input matInput type="email" formControlName="email" />
-            @if (form.controls.email.invalid) { <mat-error>Enter a valid email</mat-error> }
+            @if (form.controls.email.invalid) { <mat-error>{{ t('Enter a valid email') }}</mat-error> }
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Department</mat-label>
+            <mat-label>{{ t('Department') }}</mat-label>
             <mat-select formControlName="departmentId">
               @for (d of data.departments; track d.id) {
                 <mat-option [value]="d.id">{{ d.name }}</mat-option>
               }
             </mat-select>
-            @if (form.controls.departmentId.invalid) { <mat-error>Choose a department</mat-error> }
+            @if (form.controls.departmentId.invalid) { <mat-error>{{ t('Choose a department') }}</mat-error> }
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Designation</mat-label>
-            <input matInput formControlName="title" placeholder="Senior Cardiologist" />
-            @if (form.controls.title.invalid) { <mat-error>Designation is required</mat-error> }
+            <mat-label>{{ t('Designation') }}</mat-label>
+            <input matInput formControlName="title" [placeholder]="t('Senior Cardiologist')" />
+            @if (form.controls.title.invalid) { <mat-error>{{ t('Designation is required') }}</mat-error> }
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Experience (years)</mat-label>
+            <mat-label>{{ t('Experience (years)') }}</mat-label>
             <input matInput type="number" min="0" max="60" formControlName="experience" />
-            @if (form.controls.experience.invalid) { <mat-error>0–60 years</mat-error> }
+            @if (form.controls.experience.invalid) { <mat-error>{{ t('0–60 years') }}</mat-error> }
           </mat-form-field>
           <mat-form-field appearance="outline" class="wide">
-            <mat-label>Qualifications</mat-label>
-            <input matInput formControlName="qualifications" placeholder="MBBS, MD (Medicine), DM (Cardiology)" />
+            <mat-label>{{ t('Qualifications') }}</mat-label>
+            <input matInput formControlName="qualifications" [placeholder]="t('MBBS, MD (Medicine), DM (Cardiology)')" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>Registration no.</mat-label>
+            <mat-label>{{ t('Registration no.') }}</mat-label>
             <input matInput formControlName="registrationNo" />
           </mat-form-field>
           <div class="photo wide">
             <img [src]="preview()" alt="" (error)="previewFailed.set(true)" />
             <div class="photo-body">
-              <strong>Photo</strong>
+              <strong>{{ t('Photo') }}</strong>
               <small>
                 @if (usesAiImage()) {
-                  <mat-icon>auto_awesome</mat-icon> No photo yet: the website shows this AI-generated image.
+                  <mat-icon>auto_awesome</mat-icon> {{ t('No photo yet: the website shows this AI-generated image.') }}
                 } @else if (upload()) {
-                  New photo: {{ upload()!.name }}
+                  {{ t('New photo: {name}', { name: upload()!.name }) }}
                 } @else {
-                  This photo is shown on the website.
+                  {{ t('This photo is shown on the website.') }}
                 }
               </small>
               <div class="photo-actions">
                 <input #picker type="file" hidden [accept]="photoTypes" (change)="pickPhoto(picker)" />
                 <button mat-stroked-button type="button" (click)="picker.click()">
-                  <mat-icon>upload</mat-icon> {{ usesAiImage() ? 'Upload photo' : 'Change photo' }}
+                  <mat-icon>upload</mat-icon> {{ usesAiImage() ? t('Upload photo') : t('Change photo') }}
                 </button>
                 @if (!usesAiImage()) {
                   <button mat-button type="button" (click)="removePhoto()">
-                    <mat-icon>delete_outline</mat-icon> Remove
+                    <mat-icon>delete_outline</mat-icon> {{ t('Remove') }}
                   </button>
                 }
               </div>
@@ -129,21 +129,21 @@ export interface DoctorFormData {
             </div>
           </div>
           <mat-form-field appearance="outline" class="wide">
-            <mat-label>…or a photo URL (optional)</mat-label>
-            <input matInput formControlName="image" placeholder="https://…" (input)="upload.set(null); previewFailed.set(false)" />
-            <mat-hint>PNG, JPG or WebP up to 2 MB. Leave both empty to use the AI-generated image.</mat-hint>
+            <mat-label>{{ t('…or a photo URL (optional)') }}</mat-label>
+            <input matInput formControlName="image" [placeholder]="t('https://…')" (input)="upload.set(null); previewFailed.set(false)" />
+            <mat-hint>{{ t('PNG, JPG or WebP up to 2 MB. Leave both empty to use the AI-generated image.') }}</mat-hint>
           </mat-form-field>
           <mat-form-field appearance="outline" class="wide">
-            <mat-label>About (optional)</mat-label>
+            <mat-label>{{ t('About (optional)') }}</mat-label>
             <textarea matInput rows="2" maxlength="1000" formControlName="intro"></textarea>
           </mat-form-field>
         </div>
         @if (error()) { <p class="error">{{ error() }}</p> }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>Cancel</button>
+        <button mat-button type="button" mat-dialog-close>{{ t('Cancel') }}</button>
         <button mat-flat-button type="submit" [disabled]="saving()">
-          @if (saving()) { <mat-spinner diameter="18" /> } @else { {{ editing ? 'Save changes' : 'Add doctor' }} }
+          @if (saving()) { <mat-spinner diameter="18" /> } @else { {{ editing ? t('Save changes') : t('Add doctor') }} }
         </button>
       </mat-dialog-actions>
     </form>
@@ -223,6 +223,8 @@ export interface DoctorFormData {
   `,
 })
 export class DoctorFormDialog {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly ref = inject<MatDialogRef<DoctorFormDialog, AdminDoctor>>(MatDialogRef);
   protected readonly data = inject<DoctorFormData>(MAT_DIALOG_DATA);
   protected readonly editing = !!this.data.doctor;
@@ -296,11 +298,11 @@ export class DoctorFormDialog {
     if (!file) return;
     this.photoError.set('');
     if (!PHOTO_TYPES.includes(file.type)) {
-      this.photoError.set('Choose a PNG, JPG or WebP image.');
+      this.photoError.set(t('Choose a PNG, JPG or WebP image.'));
       return;
     }
     if (file.size > PHOTO_MAX_BYTES) {
-      this.photoError.set('The photo must be 2 MB or smaller.');
+      this.photoError.set(t('The photo must be 2 MB or smaller.'));
       return;
     }
     this.upload.set({ name: file.name, mimeType: file.type, data: await fileToBase64(file) });

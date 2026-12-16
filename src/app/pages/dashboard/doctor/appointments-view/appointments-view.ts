@@ -4,6 +4,7 @@ import { fromIso, fullDate, initialsOf, timeLabel } from '../../dashboard.data';
 import { BILL_STATUS } from '../../patient/patient.api';
 import { DoctorAppointment, hasStarted, patientMeta } from '../doctor.api';
 import { DoctorStore } from '../doctor.store';
+import { t, tk, tn } from '../../../../core/i18n/i18n';
 
 type Tab = 'all' | 'today' | 'upcoming' | 'past' | 'cancelled';
 
@@ -15,6 +16,9 @@ type Tab = 'all' | 'today' | 'upcoming' | 'past' | 'cancelled';
   styleUrl: './appointments-view.scss',
 })
 export class DoctorAppointmentsView {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
+  protected readonly tn = tn;
   protected readonly store = inject(DoctorStore);
 
   protected readonly fullDate = (iso: string) => fullDate(fromIso(iso));

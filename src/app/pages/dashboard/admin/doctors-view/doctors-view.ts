@@ -11,6 +11,7 @@ import { DoctorFormData, DoctorFormDialog } from '../doctor-form-dialog/doctor-f
 import { confirmDeleteDoctor } from '../delete-doctor-dialog';
 import { DepartmentsStore } from '../../../../core/departments.store';
 import { aiDoctorImage } from '../../../../core/doctor-avatar';
+import { t } from '../../../../core/i18n/i18n';
 
 /** Doctors grid; Add doctor and Edit open the same form (doctor-form-dialog): /dashboard?view=doctors */
 @Component({
@@ -20,6 +21,8 @@ import { aiDoctorImage } from '../../../../core/doctor-avatar';
   styleUrl: './doctors-view.scss',
 })
 export class AdminDoctorsView implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
   protected readonly aiImage = aiDoctorImage;
   private readonly dialog = inject(MatDialog);
@@ -84,7 +87,7 @@ export class AdminDoctorsView implements OnInit {
     }
     this.openForm(undefined, (doctor) => {
       this.doctors.update((list) => [...list, doctor]);
-      this.notify.success(`${doctor.name} added. They can now sign up as a doctor with ${doctor.email}.`);
+      this.notify.success(t('{name} added. They can now sign up as a doctor with {email}.', { name: doctor.name, email: doctor.email ?? '' }));
     });
   }
 
@@ -92,7 +95,7 @@ export class AdminDoctorsView implements OnInit {
   protected edit(d: AdminDoctor): void {
     this.openForm(d, (updated) => {
       this.doctors.update((list) => list.map((x) => (x.id === updated.id ? updated : x)));
-      this.notify.success(`${updated.name}'s details were updated.`);
+      this.notify.success(t("{name}'s details were updated.", { name: updated.name }));
     });
   }
 
@@ -104,7 +107,9 @@ export class AdminDoctorsView implements OnInit {
       const result = await adminApi.deleteDoctor(d.id);
       this.doctors.update((list) => list.filter((x) => x.id !== d.id));
       this.notify.success(
-        result.accountDeleted ? `${d.name} and their account were deleted.` : `${d.name} was deleted.`,
+        result.accountDeleted
+          ? t('{name} and their account were deleted.', { name: d.name })
+          : t('{name} was deleted.', { name: d.name }),
       );
       void this.departmentsStore.refresh();
     } catch (err) {
@@ -141,6 +146,6 @@ export class AdminDoctorsView implements OnInit {
   }
 
   protected dayList(d: AdminDoctor): string {
-    return d.days.length ? d.days.map((n) => this.days[n]).join(', ') : 'No hours set';
+    return d.days.length ? d.days.map((n) => t(this.days[n])).join(', ') : t('No hours set');
   }
 }
