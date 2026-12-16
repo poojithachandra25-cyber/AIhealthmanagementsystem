@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { fromIso, fullDate, initialsOf, timeLabel } from '../../dashboard.data';
 import { Appointment, BILL_STATUS, isPayable, isUpcoming, money } from '../patient.api';
 import { PatientStore } from '../patient.store';
+import { t, tk } from '../../../../core/i18n/i18n';
 
 type Tab = 'all' | 'upcoming' | 'past' | 'cancelled';
 
@@ -15,6 +16,8 @@ type Tab = 'all' | 'upcoming' | 'past' | 'cancelled';
   styleUrl: './appointments-view.scss',
 })
 export class AppointmentsView {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly router = inject(Router);
   protected readonly store = inject(PatientStore);
 
@@ -43,10 +46,10 @@ export class AppointmentsView {
   protected readonly tabs = computed(() => {
     const g = this.groups();
     return [
-      { id: 'all' as Tab, label: 'All', count: g.all.length },
-      { id: 'upcoming' as Tab, label: 'Upcoming', count: g.upcoming.length },
-      { id: 'past' as Tab, label: 'Past', count: g.past.length },
-      { id: 'cancelled' as Tab, label: 'Cancelled', count: g.cancelled.length },
+      { id: 'all' as Tab, label: tk('All'), count: g.all.length },
+      { id: 'upcoming' as Tab, label: tk('Upcoming'), count: g.upcoming.length },
+      { id: 'past' as Tab, label: tk('Past'), count: g.past.length },
+      { id: 'cancelled' as Tab, label: tk('Cancelled'), count: g.cancelled.length },
     ];
   });
 

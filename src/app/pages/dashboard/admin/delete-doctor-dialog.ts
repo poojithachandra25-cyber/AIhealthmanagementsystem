@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/d
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { AdminDoctor } from './admin.api';
+import { t, tn } from '../../../core/i18n/i18n';
 
 /** Asks the admin to confirm deleting a doctor; resolves to true only when confirmed. */
 export async function confirmDeleteDoctor(dialog: MatDialog, doctor: AdminDoctor): Promise<boolean> {
@@ -22,29 +23,28 @@ export async function confirmDeleteDoctor(dialog: MatDialog, doctor: AdminDoctor
   template: `
     <div class="body">
       <span class="icon"><mat-icon>person_remove</mat-icon></span>
-      <h2 mat-dialog-title>Delete doctor?</h2>
+      <h2 mat-dialog-title>{{ t('Delete doctor?') }}</h2>
       <mat-dialog-content>
         <p>
-          Delete <strong>{{ d.name }}</strong> ({{ d.department }})? This can't be undone.
+          {{ t("Delete {name} ({department})? This can't be undone.", { name: d.name, department: d.department }) }}
         </p>
         <ul>
-          <li><mat-icon>badge</mat-icon>Their profile is removed from the website and booking.</li>
+          <li><mat-icon>badge</mat-icon>{{ t('Their profile is removed from the website and booking.') }}</li>
           @if (d.hasAccount) {
-            <li><mat-icon>no_accounts</mat-icon>Their login account ({{ d.accountEmail }}) is deleted and signed out.</li>
+            <li><mat-icon>no_accounts</mat-icon>{{ t('Their login account ({email}) is deleted and signed out.', { email: d.accountEmail ?? '' }) }}</li>
           }
           @if (d.appointments) {
             <li class="warn">
               <mat-icon>event_busy</mat-icon>
-              {{ d.appointments }} appointment{{ d.appointments === 1 ? '' : 's' }}, with their bills, prescriptions
-              and the medical records this doctor wrote, are deleted too.
+              {{ tn(d.appointments, '{n} appointment, with its bill, prescriptions and the medical records this doctor wrote, is deleted too.', '{n} appointments, with their bills, prescriptions and the medical records this doctor wrote, are deleted too.') }}
             </li>
           }
         </ul>
       </mat-dialog-content>
     </div>
     <mat-dialog-actions>
-      <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>Keep doctor</button>
-      <button mat-flat-button class="danger" [mat-dialog-close]="true">Yes, delete</button>
+      <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>{{ t('Keep doctor') }}</button>
+      <button mat-flat-button class="danger" [mat-dialog-close]="true">{{ t('Yes, delete') }}</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -119,5 +119,8 @@ export async function confirmDeleteDoctor(dialog: MatDialog, doctor: AdminDoctor
   `,
 })
 export class DeleteDoctorDialog {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
+  protected readonly tn = tn;
   protected readonly d = inject<AdminDoctor>(MAT_DIALOG_DATA);
 }

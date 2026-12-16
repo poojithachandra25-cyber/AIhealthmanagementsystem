@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
@@ -9,25 +9,43 @@ import { AdminDashboard } from './admin/admin-dashboard';
 import { NAV, NavItem } from './dashboard.data';
 import { DoctorDashboard } from './doctor/doctor-dashboard';
 import { PatientDashboard } from './patient/patient-dashboard';
+import { dateLocale, t, tk } from '../../core/i18n/i18n';
+import { LanguageService } from '../../core/i18n/language.service';
+import { LangToggle } from './lang-toggle';
 
 /** Top-bar action button per role; doctors have none. */
 const CTA: Record<Role, { label: string; link: string; query?: Record<string, string> } | null> = {
-  patient: { label: 'Book appointment', link: '/dashboard', query: { view: 'book' } },
+  patient: { label: tk('Book appointment'), link: '/dashboard', query: { view: 'book' } },
   doctor: null,
-  admin: { label: 'Add doctor', link: '/dashboard', query: { view: 'doctors', add: '1' } },
+  admin: { label: tk('Add doctor'), link: '/dashboard', query: { view: 'doctors', add: '1' } },
 };
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, MatButtonModule, MatIconModule, PatientDashboard, DoctorDashboard, AdminDashboard],
+  imports: [RouterLink, MatButtonModule, MatIconModule, PatientDashboard, DoctorDashboard, AdminDashboard, LangToggle],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
   private readonly departments = inject(DepartmentsStore);
+
+  protected readonly portal: Record<Role, string> = {
+    patient: tk('Patient portal'),
+    doctor: tk('Doctor portal'),
+    admin: tk('Admin portal'),
+  };
+
+  constructor() {
+    // The language toggle only exists here: mark the page Hindi while a dashboard is open.
+    const language = inject(LanguageService);
+    language.attach();
+    inject(DestroyRef).onDestroy(() => language.detach());
+  }
 
   /**
    * Query params. Patients: ?view= picks the side-menu view (book, myappointments, records,
@@ -65,22 +83,24 @@ export class Dashboard {
     const user = this.auth.user();
     if (!user) return '';
     const id = 10000 + user.id;
-    if (user.role === 'patient') return `Patient ID: PT-${id}`;
-    if (user.role === 'doctor') return `Doctor ID: DR-${id} · ${user.specialization ?? 'MedPoint'}`;
-    return `Admin · MedPoint Hospital`;
+    if (user.role === 'patient') return t('Patient ID: {id}', { id: `PT-${id}` });
+    if (user.role === 'doctor') return `${t('Doctor ID: {id}', { id: `DR-${id}` })} · ${user.specialization ?? 'MedPoint'}`;
+    return t('Admin · MedPoint Hospital');
   });
 
   protected readonly greeting = (() => {
     const h = new Date().getHours();
-    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return h < 12 ? tk('Good morning') : h < 17 ? tk('Good afternoon') : tk('Good evening');
   })();
 
-  protected readonly today = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date());
+  protected readonly today = computed(() =>
+    new Intl.DateTimeFormat(dateLocale(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date()),
+  );
 
   /** Highlights the side-menu item for the open view (patients) or the last section (others). */
   protected readonly activeLabel = computed(() => {
@@ -112,7 +132,7 @@ export class Dashboard {
       if (item.target === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
       else document.getElementById(item.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      this.notify.success(`${item.label} is coming soon.`);
+      this.notify.success(t('{name} is coming soon.', { name: t(item.label) }));
     }
   }
 
@@ -124,11 +144,11 @@ export class Dashboard {
       (d) => d.title.toLowerCase().includes(q) || d.doctors.some((doc) => doc.name.toLowerCase().includes(q)),
     );
     if (dept) this.router.navigate(['/departments', dept.slug]);
-    else this.notify.error(`No doctor or department matches “${term.trim()}”.`);
+    else this.notify.error(t('No doctor or department matches “{term}”.', { term: term.trim() }));
   }
 
   protected notifications(): void {
-    this.notify.success("You're all caught up. No new notifications.");
+    this.notify.success(t("You're all caught up. No new notifications."));
   }
 
   protected logout(): void {

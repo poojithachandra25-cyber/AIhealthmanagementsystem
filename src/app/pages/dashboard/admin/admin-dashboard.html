@@ -10,7 +10,7 @@
   }
   @default {
 @if (failed()) {
-  <p class="sample-note"><mat-icon>error_outline</mat-icon> Live hospital figures could not be loaded. Check that the API is running.</p>
+  <p class="sample-note"><mat-icon>error_outline</mat-icon> {{ t('Live hospital figures could not be loaded. Check that the API is running.') }}</p>
 }
 
 <section class="dash-kpis">
@@ -23,15 +23,15 @@
             <mat-icon>{{ c.pct > 0 ? 'trending_up' : c.pct < 0 ? 'trending_down' : 'trending_flat' }}</mat-icon>
             {{ c.pct > 0 ? '+' : '' }}{{ c.pct }}%
           </span>
-          <small>in last 7 days</small>
+          <small>{{ t('in last 7 days') }}</small>
         </div>
       </div>
       <div class="stat-bottom">
         <div>
           <strong>{{ c.value ?? '…' }}</strong>
-          <span>{{ c.label }}</span>
+          <span>{{ t(c.label) }}</span>
         </div>
-        <svg [attr.viewBox]="'0 0 ' + spark.w + ' ' + spark.h" [attr.aria-label]="c.label + ', new per day over the last 7 days'" role="img">
+        <svg [attr.viewBox]="'0 0 ' + spark.w + ' ' + spark.h" [attr.aria-label]="t('{label}, new per day over the last 7 days', { label: t(c.label) })" role="img">
           @if (c.kind === 'bars') {
             @for (b of c.bars; track $index) {
               <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" rx="2" [class.last]="b.last" />
@@ -41,7 +41,7 @@
             <path class="line" [attr.d]="c.line" />
           }
           @for (hit of c.hits; track $index) {
-            <rect class="hit" [attr.x]="hit.x" y="0" [attr.width]="hit.w" [attr.height]="spark.h"><title>{{ hit.label }}</title></rect>
+            <rect class="hit" [attr.x]="hit.x" y="0" [attr.width]="hit.w" [attr.height]="spark.h"><title>{{ t(hit.label) }}</title></rect>
           }
         </svg>
       </div>
@@ -52,27 +52,27 @@
 <section class="row">
   <div class="dash-card" id="appt-stats">
     <div class="dash-card-head">
-      <h2>Appointment statistics</h2>
-      <small>{{ monthly().isSample ? 'Sample data · no bookings yet' : 'Last 6 months' }}</small>
+      <h2>{{ t('Appointment statistics') }}</h2>
+      <small>{{ monthly().isSample ? t('Sample data · no bookings yet') : t('Last 6 months') }}</small>
     </div>
     <app-appt-chart [data]="monthly().data" />
   </div>
 
   <div class="dash-card" id="calendar">
     <div class="dash-card-head">
-      <h2>Appointments</h2>
+      <h2>{{ t('Appointments') }}</h2>
       @if (isSampleCalendar()) {
-        <small>Sample</small>
+        <small>{{ t('Sample') }}</small>
       }
     </div>
     <div class="cal-nav">
-      <button type="button" aria-label="Previous month" (click)="shiftMonth(-1)"><mat-icon>chevron_left</mat-icon></button>
+      <button type="button" [attr.aria-label]="t('Previous month')" (click)="shiftMonth(-1)"><mat-icon>chevron_left</mat-icon></button>
       <strong>{{ monthLabel() }}</strong>
-      <button type="button" aria-label="Next month" (click)="shiftMonth(1)"><mat-icon>chevron_right</mat-icon></button>
+      <button type="button" [attr.aria-label]="t('Next month')" (click)="shiftMonth(1)"><mat-icon>chevron_right</mat-icon></button>
     </div>
     <div class="cal">
       @for (w of weekdays; track w) {
-        <span class="wd">{{ w }}</span>
+        <span class="wd">{{ t(w) }}</span>
       }
       @for (cell of calendar(); track $index) {
         @if (cell) {
@@ -96,9 +96,9 @@
     </div>
     <p class="cal-info">
       @if (selectedInfo(); as info) {
-        <strong>{{ info.count }}</strong> appointment{{ info.count === 1 ? '' : 's' }} on {{ info.date }}
+        {{ t(info.count === 1 ? '{n} appointment on {date}' : '{n} appointments on {date}', { n: info.count, date: info.date }) }}
       } @else {
-        Select a day to see its bookings.
+        {{ t('Select a day to see its bookings.') }}
       }
     </p>
   </div>
@@ -107,24 +107,24 @@
 <section class="row">
   <div class="dash-card" id="recent-users">
     <div class="dash-card-head">
-      <h2>Recent registrations</h2>
-      <small>Patients {{ stats()?.patients ?? 0 }} · Doctors {{ stats()?.doctors ?? 0 }} · Admins {{ stats()?.admins ?? 0 }}</small>
+      <h2>{{ t('Recent registrations') }}</h2>
+      <small>{{ t('Patients {p} · Doctors {d} · Admins {a}', { p: stats()?.patients ?? 0, d: stats()?.doctors ?? 0, a: stats()?.admins ?? 0 }) }}</small>
     </div>
     <div class="dash-table-wrap">
       <table class="dash-table">
         <thead>
-          <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+          <tr><th>{{ t('Name') }}</th><th>{{ t('Email') }}</th><th>{{ t('Role') }}</th><th>{{ t('Joined') }}</th></tr>
         </thead>
         <tbody>
           @for (u of stats()?.recentUsers ?? []; track u.id) {
             <tr>
               <td>{{ u.name }}</td>
               <td>{{ u.email }}</td>
-              <td><span class="status-pill" [class]="u.role">{{ u.role }}</span></td>
+              <td><span class="status-pill" [class]="u.role">{{ t(u.role) }}</span></td>
               <td>{{ shortDate(u.createdAt) }}</td>
             </tr>
           } @empty {
-            <tr><td colspan="4">{{ stats() ? 'No users yet.' : 'Loading…' }}</td></tr>
+            <tr><td colspan="4">{{ stats() ? t('No users yet.') : t('Loading…') }}</td></tr>
           }
         </tbody>
       </table>
@@ -133,8 +133,8 @@
 
   <div class="dash-card" id="departments-overview">
     <div class="dash-card-head">
-      <h2>Departments</h2>
-      <small>{{ departments().length }} active</small>
+      <h2>{{ t('Departments') }}</h2>
+      <small>{{ t('{n} active', { n: departments().length }) }}</small>
     </div>
     @for (d of departments(); track d.slug) {
       <div class="list-row dept" [style]="accentVars(d)">
@@ -143,7 +143,7 @@
           <strong>{{ d.title }}</strong>
           <small>{{ d.hours }}</small>
         </div>
-        <small class="count">{{ d.doctors.length }} doctors</small>
+        <small class="count">{{ t('{n} doctors', { n: d.doctors.length }) }}</small>
       </div>
     }
   </div>

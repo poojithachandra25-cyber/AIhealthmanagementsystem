@@ -9,6 +9,7 @@ import { Bill, BILL_STATUS, BillStatus, isPayable, money } from '../patient.api'
 import { PatientStore } from '../patient.store';
 import { PayDialog, PayDialogData } from '../pay-dialog/pay-dialog';
 import { downloadInvoice } from '../pdf';
+import { t, tk, tn } from '../../../../core/i18n/i18n';
 
 type Filter = 'all' | BillStatus;
 
@@ -19,6 +20,9 @@ type Filter = 'all' | BillStatus;
   styleUrl: './billing-view.scss',
 })
 export class BillingView {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
+  protected readonly tn = tn;
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
@@ -33,11 +37,11 @@ export class BillingView {
   protected readonly fullDate = (iso: string) => fullDate(fromIso(iso));
   protected readonly timeLabel = timeLabel;
   protected readonly filters: { id: Filter; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'paid', label: 'Success' },
-    { id: 'failed', label: 'Failed' },
-    { id: 'pending', label: 'Pending' },
-    { id: 'refunded', label: 'Refunded' },
+    { id: 'all', label: tk('All') },
+    { id: 'paid', label: tk('Success') },
+    { id: 'failed', label: tk('Failed') },
+    { id: 'pending', label: tk('Pending') },
+    { id: 'refunded', label: tk('Refunded') },
   ];
 
   protected readonly filter = signal<Filter>('all');
@@ -90,7 +94,7 @@ export class BillingView {
       .subscribe((updated) => {
         if (!updated) return;
         this.store.updateBill(updated);
-        if (updated.status === 'paid') this.notify.success(`Payment of ${money(updated.total)} received.`);
+        if (updated.status === 'paid') this.notify.success(t('Payment of {amount} received.', { amount: money(updated.total) }));
       });
   }
 

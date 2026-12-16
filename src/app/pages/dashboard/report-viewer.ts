@@ -6,6 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { api, errorMessage } from '../../core/api';
 import { fileSize, openProtectedFile } from '../../core/files';
+import { t } from '../../core/i18n/i18n';
 
 export interface ReportViewerData {
   title: string;
@@ -40,13 +41,13 @@ export function openReportViewer(dialog: MatDialog, data: ReportViewerData): voi
           <small>{{ line }}</small>
         }
       </div>
-      <button mat-icon-button mat-dialog-close aria-label="Close"><mat-icon>close</mat-icon></button>
+      <button mat-icon-button mat-dialog-close [attr.aria-label]="t('Close')"><mat-icon>close</mat-icon></button>
     </header>
 
     <mat-dialog-content>
       @if (data.details) {
         <section class="details">
-          <h3>Results</h3>
+          <h3>{{ t('Results') }}</h3>
           <p>{{ data.details }}</p>
         </section>
       }
@@ -54,7 +55,7 @@ export function openReportViewer(dialog: MatDialog, data: ReportViewerData): voi
       @if (data.file; as f) {
         <section class="preview">
           @if (loading()) {
-            <div class="state"><mat-spinner diameter="26" /> Loading the report…</div>
+            <div class="state"><mat-spinner diameter="26" /> {{ t('Loading the report…') }}</div>
           } @else if (error()) {
             <div class="state error">{{ error() }}</div>
           } @else if (f.mime === 'application/pdf' && pdfUrl()) {
@@ -64,17 +65,17 @@ export function openReportViewer(dialog: MatDialog, data: ReportViewerData): voi
           }
         </section>
       } @else if (!data.details) {
-        <p class="state">No results or file were added to this report.</p>
+        <p class="state">{{ t('No results or file were added to this report.') }}</p>
       }
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
       @if (data.file; as f) {
         <small class="file">{{ f.name }}{{ f.size ? ' · ' + size(f.size) : '' }}</small>
-        <button mat-button (click)="newTab()"><mat-icon>open_in_new</mat-icon>Open in new tab</button>
-        <button mat-stroked-button (click)="download()"><mat-icon>download</mat-icon>Download</button>
+        <button mat-button (click)="newTab()"><mat-icon>open_in_new</mat-icon>{{ t('Open in new tab') }}</button>
+        <button mat-stroked-button (click)="download()"><mat-icon>download</mat-icon>{{ t('Download') }}</button>
       }
-      <button mat-flat-button mat-dialog-close>Close</button>
+      <button mat-flat-button mat-dialog-close>{{ t('Close') }}</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -186,6 +187,8 @@ export function openReportViewer(dialog: MatDialog, data: ReportViewerData): voi
   `,
 })
 export class ReportViewer implements OnInit, OnDestroy {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   private readonly sanitizer = inject(DomSanitizer);
   protected readonly data = inject<ReportViewerData>(MAT_DIALOG_DATA);
 

@@ -4,14 +4,15 @@ import { errorMessage } from '../../../core/api';
 import { NotifyService } from '../../../core/notify.service';
 import { CancelDialogData, confirmCancel } from '../confirm-dialog';
 import { dayLabel, fromIso } from '../dashboard.data';
+import { t } from '../../../core/i18n/i18n';
 import { Appointment, Bill, isPayable, isUpcoming, MedicalRecord, money, patientApi } from './patient.api';
 
 /** The refund message the cancel pop-up shows for this appointment. */
 function refundNote(a: Appointment): CancelDialogData['note'] {
-  if (a.status === 'confirmed') return { tone: 'warn', text: 'No refund will be provided.' };
-  if (a.billStatus === 'paid') return { tone: 'info', text: 'You will be refunded for your payment.' };
+  if (a.status === 'confirmed') return { tone: 'warn', text: t('No refund will be provided.') };
+  if (a.billStatus === 'paid') return { tone: 'info', text: t('You will be refunded for your payment.') };
   // Pending but never paid: there is nothing to give back.
-  return { tone: 'info', text: "You haven't paid for this appointment, so there's nothing to refund." };
+  return { tone: 'info', text: t("You haven't paid for this appointment, so there's nothing to refund.") };
 }
 
 /**
@@ -87,9 +88,9 @@ export class PatientStore {
       await this.refreshBilling();
       const refunded = appointment.status === 'pending' && appointment.billStatus === 'paid';
       this.notify.success(
-        `Appointment with ${doctor} on ${dayLabel(fromIso(date))} cancelled.` +
+        t('Appointment with {doctor} on {date} cancelled.', { doctor, date: dayLabel(fromIso(date)) }) +
           (refunded && appointment.billTotal !== null
-            ? ` ${money(appointment.billTotal)} has been refunded.`
+            ? ' ' + t('{amount} has been refunded.', { amount: money(appointment.billTotal) })
             : ''),
       );
     } catch (err) {

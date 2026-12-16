@@ -11,7 +11,11 @@ html {
         primary: mat.$azure-palette,
         theme-type: light,
       ),
-      typography: Manrope,
+      // Noto Sans Devanagari draws the Hindi text on the dashboards (EN | हिं toggle).
+      typography: (
+        plain-family: (Manrope, 'Noto Sans Devanagari', sans-serif),
+        brand-family: (Manrope, 'Noto Sans Devanagari', sans-serif),
+      ),
       density: 0,
     )
   );
@@ -40,7 +44,7 @@ html {
 
 body {
   margin: 0;
-  font-family: Manrope, 'Helvetica Neue', sans-serif;
+  font-family: Manrope, 'Noto Sans Devanagari', 'Helvetica Neue', sans-serif;
   background: var(--mp-bg);
   color: var(--mp-ink);
 }

@@ -3,11 +3,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { api } from '../../../core/api';
 import { accentVars } from '../../../core/departments.data';
 import { DepartmentsStore } from '../../../core/departments.store';
-import { fullDate, SAMPLE_MONTHLY, shortDate } from '../dashboard.data';
+import { DAY_NAMES, fullDate, SAMPLE_MONTHLY, shortDate } from '../dashboard.data';
 import { ApptChart, MonthBucket } from './appt-chart';
 import { AdminDoctorsView } from './doctors-view/doctors-view';
 import { AdminPatientsView } from './patients-view/patients-view';
 import { AdminRevenueView } from './revenue-view/revenue-view';
+import { dateLocale, t, tk } from '../../../core/i18n/i18n';
 
 /** Views reachable from the admin side menu, as `/dashboard?view=…` (Specs/admindashboard.md). */
 const VIEWS = ['doctors', 'patients', 'revenue'] as const;
@@ -23,14 +24,14 @@ interface AdminStats extends Record<TrendKey, number> {
 }
 
 const CARDS: { key: TrendKey; label: string; icon: string; color: string; kind: 'bars' | 'area' }[] = [
-  { key: 'patients', label: 'Patients', icon: 'personal_injury', color: '#6250d6', kind: 'bars' },
-  { key: 'doctors', label: 'Doctors', icon: 'medical_services', color: '#eb6834', kind: 'area' },
-  { key: 'appointments', label: 'Appointments', icon: 'event_available', color: '#0891b2', kind: 'bars' },
-  { key: 'messages', label: 'Messages', icon: 'mail_outline', color: '#16a34a', kind: 'area' },
+  { key: 'patients', label: tk('Patients'), icon: 'personal_injury', color: '#6250d6', kind: 'bars' },
+  { key: 'doctors', label: tk('Doctors'), icon: 'medical_services', color: '#eb6834', kind: 'area' },
+  { key: 'appointments', label: tk('Appointments'), icon: 'event_available', color: '#0891b2', kind: 'bars' },
+  { key: 'messages', label: tk('Messages'), icon: 'mail_outline', color: '#16a34a', kind: 'area' },
 ];
 
 const SPARK = { w: 112, h: 40 };
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = DAY_NAMES;
 const ymd = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -42,6 +43,8 @@ const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
   styleUrl: './admin-dashboard.scss',
 })
 export class AdminDashboard implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   /** `?view=` from the URL; unknown values show the overview. `?add=1` opens Add doctor. */
   readonly view = input<string>();
   readonly add = input<string>();
@@ -111,7 +114,7 @@ export class AdminDashboard implements OnInit {
       const of = (statuses: string[]) =>
         sum(rows.filter((r) => r.month === key && statuses.includes(r.status)).map((r) => r.count));
       return {
-        label: d.toLocaleString('en-GB', { month: 'short' }),
+        label: d.toLocaleString(dateLocale(), { month: 'short' }),
         completed: of(['completed']),
         upcoming: of(['pending', 'confirmed']),
         cancelled: of(['cancelled']),
@@ -142,7 +145,7 @@ export class AdminDashboard implements OnInit {
   });
 
   protected readonly monthLabel = computed(() =>
-    this.viewMonth().toLocaleString('en-GB', { month: 'long', year: 'numeric' }),
+    this.viewMonth().toLocaleString(dateLocale(), { month: 'long', year: 'numeric' }),
   );
 
   protected readonly calendar = computed(() => {

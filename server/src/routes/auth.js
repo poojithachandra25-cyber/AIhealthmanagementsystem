@@ -9,7 +9,7 @@ const { signToken } = require('../utils/jwt');
 
 const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const USER_COLUMNS = 'id, name, email, phone, role, specialization, created_at';
+const USER_COLUMNS = 'id, name, email, phone, role, specialization, language, created_at';
 
 /** Maps a `users` row to the shape the frontend expects (no password hash). */
 const publicUser = (row) => ({
@@ -18,6 +18,8 @@ const publicUser = (row) => ({
   email: row.email,
   phone: row.phone ?? '',
   role: row.role,
+  // Dashboard language (EN | हिं toggle): saved per user, never shared between users.
+  language: row.language === 'hi' ? 'hi' : 'en',
   ...(row.specialization ? { specialization: row.specialization } : {}),
   createdAt: row.created_at,
 });

@@ -1,24 +1,23 @@
 <div class="dash-card">
   <div class="dash-card-head">
     <div>
-      <h2>My appointments</h2>
-      <small>View a patient's history, or Update to record the visit and write the prescription.</small>
+      <h2>{{ t('My appointments') }}</h2>
+      <small>{{ t('View a patient\'s history, or Update to record the visit and write the prescription.') }}</small>
     </div>
   </div>
 
   @if (store.needOutcome().length) {
     <p class="alert">
       <mat-icon>pending_actions</mat-icon>
-      {{ store.needOutcome().length }} past visit{{ store.needOutcome().length === 1 ? '' : 's' }}
-      still confirmed. Use Update to mark them completed or missed.
+      {{ tn(store.needOutcome().length, '{n} past visit is still confirmed. Use Update to mark it completed or missed.', '{n} past visits are still confirmed. Use Update to mark them completed or missed.') }}
     </p>
   }
 
   <div class="toolbar">
-    <div class="segmented" role="tablist" aria-label="Filter appointments">
-      @for (t of tabs(); track t.id) {
-        <button type="button" role="tab" [class.active]="tab() === t.id" (click)="tab.set(t.id)">
-          {{ t.label }} ({{ t.count }})
+    <div class="segmented" role="tablist" [attr.aria-label]="t('Filter appointments')">
+      @for (tick of tabs(); track tick.id) {
+        <button type="button" role="tab" [class.active]="tab() === tick.id" (click)="tab.set(tick.id)">
+          {{ t(tick.label) }} ({{ tick.count }})
         </button>
       }
     </div>
@@ -26,8 +25,8 @@
       <mat-icon>search</mat-icon>
       <input
         type="search"
-        placeholder="Search patient or reason"
-        aria-label="Search appointments"
+        [placeholder]="t('Search patient or reason')"
+        [attr.aria-label]="t('Search appointments')"
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
@@ -38,13 +37,13 @@
     <table class="dash-table">
       <thead>
         <tr>
-          <th>Patient</th>
-          <th>Date &amp; time</th>
-          <th>Type</th>
-          <th>Reason</th>
-          <th>Status</th>
-          <th>Payment</th>
-          <th><span class="sr-only">Actions</span></th>
+          <th>{{ t('Patient') }}</th>
+          <th>{{ t('Date & time') }}</th>
+          <th>{{ t('Type') }}</th>
+          <th>{{ t('Reason') }}</th>
+          <th>{{ t('Status') }}</th>
+          <th>{{ t('Payment') }}</th>
+          <th><span class="sr-only">{{ t('Actions') }}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -60,32 +59,32 @@
               </div>
             </td>
             <td>{{ fullDate(a.date) }} · {{ timeLabel(a.time) }}</td>
-            <td><span class="type" [class.emergency]="a.type === 'emergency'">{{ a.type }}</span></td>
+            <td><span class="type" [class.emergency]="a.type === 'emergency'">{{ t(a.type) }}</span></td>
             <td class="reason" [title]="a.reason ?? ''">{{ a.reason || '—' }}</td>
             <td>
-              <span class="status-pill" [class]="a.status">{{ a.status }}</span>
+              <span class="status-pill" [class]="a.status">{{ t(a.status) }}</span>
               @if (a.hasConsultation) {
-                <small class="rx"><mat-icon>medication</mat-icon>Prescribed</small>
+                <small class="rx"><mat-icon>medication</mat-icon>{{ t('Prescribed') }}</small>
               }
             </td>
             <td>
               @if (a.billStatus) {
-                <span class="status-pill" [class]="billMeta[a.billStatus].css">{{ billMeta[a.billStatus].label }}</span>
+                <span class="status-pill" [class]="billMeta[a.billStatus].css">{{ t(billMeta[a.billStatus].label) }}</span>
               } @else { — }
             </td>
             <td>
               <div class="actions">
                 <button type="button" (click)="store.openCase(a.id, 'view')">
-                  <mat-icon>visibility</mat-icon>View
+                  <mat-icon>visibility</mat-icon>{{ t('View') }}
                 </button>
                 <button type="button" class="update" [disabled]="a.status === 'cancelled'" (click)="store.openCase(a.id, 'update')">
-                  <mat-icon>edit_note</mat-icon>Update
+                  <mat-icon>edit_note</mat-icon>{{ t('Update') }}
                 </button>
               </div>
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="7" class="empty">No appointments here.</td></tr>
+          <tr><td colspan="7" class="empty">{{ t('No appointments here.') }}</td></tr>
         }
       </tbody>
     </table>

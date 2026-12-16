@@ -1,3 +1,5 @@
+import { tk } from '../../../core/i18n/i18n';
+
 // Types and API calls behind the patient dashboard. Dates travel as 'YYYY-MM-DD'
 // and times as 'HH:MM' (24h), both in the hospital's local time. Money is in INR.
 import { api } from '../../../core/api';
@@ -213,18 +215,18 @@ export const withGst = (fee: number, rate: number) => {
 export const isPayable = (b: Pick<Bill, 'status'>) => b.status === 'pending' || b.status === 'failed';
 
 export const BILL_STATUS: Record<BillStatus, { label: string; css: string }> = {
-  paid: { label: 'Success', css: 'paid' },
-  failed: { label: 'Failed', css: 'failed' },
-  pending: { label: 'Pending', css: 'pending' },
-  refunded: { label: 'Refunded', css: 'refunded' },
-  cancelled: { label: 'Cancelled', css: 'cancelled' },
+  paid: { label: tk('Success'), css: 'paid' },
+  failed: { label: tk('Failed'), css: 'failed' },
+  pending: { label: tk('Pending'), css: 'pending' },
+  refunded: { label: tk('Refunded'), css: 'refunded' },
+  cancelled: { label: tk('Cancelled'), css: 'cancelled' },
 };
 
 export const RECORD_META: Record<RecordType, { label: string; icon: string }> = {
-  prescription: { label: 'Prescription', icon: 'medication' },
-  lab_report: { label: 'Lab report', icon: 'science' },
-  diagnosis: { label: 'Diagnosis', icon: 'assignment' },
-  advice: { label: 'Doctor advice', icon: 'tips_and_updates' },
+  prescription: { label: tk('Prescription'), icon: 'medication' },
+  lab_report: { label: tk('Lab report'), icon: 'science' },
+  diagnosis: { label: tk('Diagnosis'), icon: 'assignment' },
+  advice: { label: tk('Doctor advice'), icon: 'tips_and_updates' },
 };
 
 /** Record types the patient can download as a PDF. */

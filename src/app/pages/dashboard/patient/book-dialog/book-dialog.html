@@ -2,42 +2,42 @@
   @if (doctor.image && !photoFailed()) {
     <img [src]="doctor.image" [alt]="doctor.name" (error)="photoFailed.set(true)" />
   } @else {
-    <img [src]="aiImage(doctor.name)" [alt]="'AI-generated image of ' + doctor.name" />
+    <img [src]="aiImage(doctor.name)" [alt]="t('AI-generated image of {name}', { name: doctor.name })" />
   }
   <div>
-    <h2 mat-dialog-title>Book with {{ doctor.name }}</h2>
+    <h2 mat-dialog-title>{{ t('Book with {name}', { name: doctor.name }) }}</h2>
     <p>{{ doctor.title }} · {{ doctor.department }}</p>
     <p class="days"><mat-icon>schedule</mat-icon>{{ days }} · {{ hours }}</p>
   </div>
-  <button mat-icon-button mat-dialog-close aria-label="Close" class="close">
+  <button mat-icon-button mat-dialog-close [attr.aria-label]="t('Close')" class="close">
     <mat-icon>close</mat-icon>
   </button>
 </header>
 
 <mat-dialog-content>
   <section>
-    <h3>Appointment type</h3>
+    <h3>{{ t('Appointment type') }}</h3>
     <mat-button-toggle-group
       class="type"
       [value]="type()"
       (change)="type.set($event.value)"
-      aria-label="Appointment type"
+      [attr.aria-label]="t('Appointment type')"
     >
-      <mat-button-toggle value="regular"><mat-icon>event</mat-icon> Regular</mat-button-toggle>
-      <mat-button-toggle value="emergency"><mat-icon>emergency</mat-icon> Emergency</mat-button-toggle>
+      <mat-button-toggle value="regular"><mat-icon>event</mat-icon> {{ t('Regular') }}</mat-button-toggle>
+      <mat-button-toggle value="emergency"><mat-icon>emergency</mat-icon> {{ t('Emergency') }}</mat-button-toggle>
     </mat-button-toggle-group>
     @if (type() === 'emergency') {
       <p class="warn">
         <mat-icon>warning_amber</mat-icon>
-        For a life-threatening emergency, call +1 (800) 123-4567 or come straight to the ER.
+        {{ t('For a life-threatening emergency, call +1 (800) 123-4567 or come straight to the ER.') }}
       </p>
     }
   </section>
 
   <section>
-    <h3>Date</h3>
+    <h3>{{ t('Date') }}</h3>
     <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
-      <mat-label>Select a date</mat-label>
+      <mat-label>{{ t('Select a date') }}</mat-label>
       <input
         matInput
         readonly
@@ -51,27 +51,27 @@
       />
       <mat-datepicker-toggle matIconSuffix [for]="picker" />
       <mat-datepicker #picker />
-      <mat-hint>Only the doctor's consulting days can be picked.</mat-hint>
+      <mat-hint>{{ t('Only the doctor\'s consulting days can be picked.') }}</mat-hint>
     </mat-form-field>
   </section>
 
   <section>
     <h3>
-      Available slots
+      {{ t('Available slots') }}
       @if (date() && !loadingSlots() && slots().length) {
-        <small>{{ openSlots() }} of {{ slots().length }} free</small>
+        <small>{{ t('{free} of {total} free', { free: openSlots(), total: slots().length }) }}</small>
       }
     </h3>
     @if (loadingSlots()) {
-      <div class="state"><mat-spinner diameter="22" /> Checking the doctor's calendar…</div>
+      <div class="state"><mat-spinner diameter="22" /> {{ t('Checking the doctor\'s calendar…') }}</div>
     } @else if (slotError()) {
       <p class="state error">{{ slotError() }}</p>
     } @else if (!date()) {
-      <p class="state">Pick a date to see the free time slots.</p>
+      <p class="state">{{ t('Pick a date to see the free time slots.') }}</p>
     } @else if (!openSlots()) {
-      <p class="state">No free slots left on this day. Please try another date.</p>
+      <p class="state">{{ t('No free slots left on this day. Please try another date.') }}</p>
     } @else {
-      <div class="slots" role="radiogroup" aria-label="Time slot">
+      <div class="slots" role="radiogroup" [attr.aria-label]="t('Time slot')">
         @for (s of slots(); track s.time) {
           <button
             type="button"
@@ -89,9 +89,9 @@
   </section>
 
   <section>
-    <h3>Reason for visit <small>Optional</small></h3>
+    <h3>{{ t('Reason for visit') }} <small>{{ t('Optional') }}</small></h3>
     <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
-      <mat-label>Describe your symptoms or the reason for this visit</mat-label>
+      <mat-label>{{ t('Describe your symptoms or the reason for this visit') }}</mat-label>
       <textarea
         matInput
         rows="3"
@@ -103,11 +103,11 @@
     </mat-form-field>
   </section>
 
-  <section class="charges" aria-label="Charges">
-    <div><span>{{ type() === 'emergency' ? 'Emergency' : 'Regular' }} consultation fee</span><strong>{{ money(charges().fee) }}</strong></div>
-    <div><span>GST ({{ gstRate }}%)</span><strong>{{ money(charges().gst) }}</strong></div>
-    <div class="total"><span>Total payable</span><strong>{{ money(charges().total) }}</strong></div>
-    <small>You'll pay on the next screen. Payments use a demo gateway.</small>
+  <section class="charges" [attr.aria-label]="t('Charges')">
+    <div><span>{{ type() === 'emergency' ? t('Emergency consultation fee') : t('Regular consultation fee') }}</span><strong>{{ money(charges().fee) }}</strong></div>
+    <div><span>{{ t('GST ({rate}%)', { rate: gstRate }) }}</span><strong>{{ money(charges().gst) }}</strong></div>
+    <div class="total"><span>{{ t('Total payable') }}</span><strong>{{ money(charges().total) }}</strong></div>
+    <small>{{ t('You\'ll pay on the next screen. Payments use a demo gateway.') }}</small>
   </section>
 
   @if (error()) {
@@ -116,12 +116,12 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-button mat-dialog-close>{{ t('Cancel') }}</button>
   <button mat-flat-button [disabled]="!canSubmit()" (click)="submit()">
     @if (saving()) {
       <mat-spinner diameter="18" />
     } @else {
-      Book Appointment
+      {{ t('Book Appointment') }}
     }
   </button>
 </mat-dialog-actions>

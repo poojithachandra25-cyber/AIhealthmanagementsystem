@@ -1,16 +1,16 @@
 <div class="dash-card">
   <div class="dash-card-head intro">
     <div>
-      <h2>Book an appointment</h2>
-      <small>Choose a doctor, then pick a day and time. Fees vary by department; emergency visits cost more.</small>
+      <h2>{{ t('Book an appointment') }}</h2>
+      <small>{{ t('Choose a doctor, then pick a day and time. Fees vary by department; emergency visits cost more.') }}</small>
     </div>
-    <a class="dash-link" routerLink="/dashboard"><mat-icon>arrow_back</mat-icon>Back to dashboard</a>
+    <a class="dash-link" routerLink="/dashboard"><mat-icon>arrow_back</mat-icon>{{ t('Back to dashboard') }}</a>
   </div>
 
   <div class="filters">
-    <div class="segmented chips" role="tablist" aria-label="Filter by department">
+    <div class="segmented chips" role="tablist" [attr.aria-label]="t('Filter by department')">
       <button type="button" role="tab" [class.active]="department() === 'all'" (click)="department.set('all')">
-        All
+        {{ t('All') }}
       </button>
       @for (d of departments(); track d.slug) {
         <button type="button" role="tab" [class.active]="department() === d.slug" (click)="department.set(d.slug)">
@@ -22,8 +22,8 @@
       <mat-icon>search</mat-icon>
       <input
         type="search"
-        placeholder="Search doctors"
-        aria-label="Search doctors"
+        [placeholder]="t('Search doctors')"
+        [attr.aria-label]="t('Search doctors')"
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
@@ -32,11 +32,11 @@
 </div>
 
 @if (loading()) {
-  <div class="dash-card state"><mat-spinner diameter="28" /> Loading doctors…</div>
+  <div class="dash-card state"><mat-spinner diameter="28" /> {{ t('Loading doctors…') }}</div>
 } @else if (error()) {
   <div class="dash-card state">
     {{ error() }}
-    <button type="button" class="dash-link" (click)="load()">Try again</button>
+    <button type="button" class="dash-link" (click)="load()">{{ t('Try again') }}</button>
   </div>
 } @else {
   <div class="grid">
@@ -46,43 +46,43 @@
           @if (doc.image && !brokenPhotos().has(doc.id)) {
             <img [src]="doc.image" [alt]="doc.name" loading="lazy" (error)="photoFailed(doc.id)" />
           } @else {
-            <img [src]="aiImage(doc.name)" [alt]="'AI-generated image of ' + doc.name" />
+            <img [src]="aiImage(doc.name)" [alt]="t('AI-generated image of {name}', { name: doc.name })" />
           }
           <div>
             <span class="dept">{{ doc.department }}</span>
             <h3>{{ doc.name }}</h3>
-            <small>{{ doc.title }} · {{ doc.experience }} yrs</small>
+            <small>{{ doc.title }} · {{ t('{n} yrs', { n: doc.experience }) }}</small>
           </div>
         </div>
 
         <div class="avail">
-          <span class="label">Available days</span>
-          <div class="week" [attr.aria-label]="'Available days for ' + doc.name">
+          <span class="label">{{ t('Available days') }}</span>
+          <div class="week" [attr.aria-label]="t('Available days for {name}', { name: doc.name })">
             @for (name of days; track $index) {
-              <span [class.on]="works(doc, $index)" [attr.aria-hidden]="!works(doc, $index)">{{ name }}</span>
+              <span [class.on]="works(doc, $index)" [attr.aria-hidden]="!works(doc, $index)">{{ t(name) }}</span>
             }
           </div>
           <span class="hours"><mat-icon>schedule</mat-icon>{{ hours(doc) }}</span>
         </div>
 
-        <div class="fees" aria-label="Consultation fees">
+        <div class="fees" [attr.aria-label]="t('Consultation fees')">
           <div>
-            <span>Consultation</span>
+            <span>{{ t('Consultation') }}</span>
             <strong>{{ moneyWhole(doc.consultationFee) }}</strong>
           </div>
           <div class="emergency">
-            <span>Emergency</span>
+            <span>{{ t('Emergency') }}</span>
             <strong>{{ moneyWhole(doc.emergencyFee) }}</strong>
           </div>
-          <small>+ {{ gstRate() }}% GST</small>
+          <small>{{ t('+ {rate}% GST', { rate: gstRate() }) }}</small>
         </div>
 
         <button type="button" class="book" (click)="book(doc)">
-          <mat-icon>event_available</mat-icon>Book
+          <mat-icon>event_available</mat-icon>{{ t('Book') }}
         </button>
       </article>
     } @empty {
-      <div class="dash-card state">No doctors match your search.</div>
+      <div class="dash-card state">{{ t('No doctors match your search.') }}</div>
     }
   </div>
 }

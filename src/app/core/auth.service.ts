@@ -12,6 +12,8 @@ export interface User {
   phone?: string;
   role: Role;
   specialization?: string;
+  /** Dashboard language, saved per user (EN | हिं toggle). */
+  language?: 'en' | 'hi';
   createdAt: string;
 }
 

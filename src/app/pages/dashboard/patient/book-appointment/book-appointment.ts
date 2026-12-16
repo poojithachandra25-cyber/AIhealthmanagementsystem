@@ -7,6 +7,7 @@ import { errorMessage } from '../../../../core/api';
 import { BookDialog, BookDialogData } from '../book-dialog/book-dialog';
 import { Appointment, DAY_NAMES, Doctor, initialsOf, moneyWhole, patientApi, timeLabel } from '../patient.api';
 import { aiDoctorImage } from '../../../../core/doctor-avatar';
+import { t } from '../../../../core/i18n/i18n';
 
 @Component({
   selector: 'app-book-appointment',
@@ -15,6 +16,8 @@ import { aiDoctorImage } from '../../../../core/doctor-avatar';
   styleUrl: './book-appointment.scss',
 })
 export class BookAppointment implements OnInit {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
   protected readonly aiImage = aiDoctorImage;
   private readonly dialog = inject(MatDialog);
@@ -77,9 +80,9 @@ export class BookAppointment implements OnInit {
 
   protected hours(doctor: Doctor): string {
     const a = doctor.availability;
-    if (!a.length) return 'No consulting hours';
+    if (!a.length) return t('No consulting hours');
     const same = a.every((x) => x.start === a[0].start && x.end === a[0].end);
-    return same ? `${timeLabel(a[0].start)} – ${timeLabel(a[0].end)}` : 'Hours vary by day';
+    return same ? `${timeLabel(a[0].start)} – ${timeLabel(a[0].end)}` : t('Hours vary by day');
   }
 
   protected photoFailed(id: number): void {

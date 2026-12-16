@@ -1,41 +1,41 @@
 <div class="dash-card">
   <div class="dash-card-head">
     <div>
-      <h2>Patients</h2>
-      <small>Everyone who has booked with you. Confirm or cancel upcoming visits right here.</small>
+      <h2>{{ t('Patients') }}</h2>
+      <small>{{ t('Everyone who has booked with you. Confirm or cancel upcoming visits right here.') }}</small>
     </div>
     @if (awaiting()) {
-      <span class="badge">{{ awaiting() }} awaiting confirmation</span>
+      <span class="badge">{{ t('{n} awaiting confirmation', { n: awaiting() }) }}</span>
     }
   </div>
 
   <div class="toolbar">
     <label class="search">
       <mat-icon>search</mat-icon>
-      <input type="search" placeholder="Search name, email or phone" aria-label="Search patients"
+      <input type="search" [placeholder]="t('Search name, email or phone')" [attr.aria-label]="t('Search patients')"
         [value]="query()" (input)="query.set($any($event.target).value)" />
     </label>
     <label class="toggle">
       <input type="checkbox" [checked]="onlyOpen()" (change)="onlyOpen.set($any($event.target).checked)" />
-      Only patients with upcoming visits
+      {{ t('Only patients with upcoming visits') }}
     </label>
   </div>
 
   @if (loading()) {
-    <div class="state"><mat-spinner diameter="24" /> Loading patients…</div>
+    <div class="state"><mat-spinner diameter="24" /> {{ t('Loading patients…') }}</div>
   } @else if (error()) {
-    <div class="state">{{ error() }} <button type="button" class="dash-link" (click)="load()">Try again</button></div>
+    <div class="state">{{ error() }} <button type="button" class="dash-link" (click)="load()">{{ t('Try again') }}</button></div>
   } @else {
     <div class="dash-table-wrap">
       <table class="dash-table">
         <thead>
           <tr>
-            <th>Patient</th>
-            <th>Contact</th>
-            <th>Visits</th>
-            <th>Last visit</th>
-            <th>Upcoming appointments</th>
-            <th><span class="sr-only">History</span></th>
+            <th>{{ t('Patient') }}</th>
+            <th>{{ t('Contact') }}</th>
+            <th>{{ t('Visits') }}</th>
+            <th>{{ t('Last visit') }}</th>
+            <th>{{ t('Upcoming appointments') }}</th>
+            <th><span class="sr-only">{{ t('History') }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -46,7 +46,7 @@
                   <span class="avatar">{{ initials(p.name) }}</span>
                   <div>
                     <strong>{{ p.name }}</strong>
-                    <small>{{ patientMeta(p.dateOfBirth, p.gender) || 'Age not given' }}{{ p.bloodGroup ? ' · ' + p.bloodGroup : '' }}</small>
+                    <small>{{ patientMeta(p.dateOfBirth, p.gender) || t('Age not given') }}{{ p.bloodGroup ? ' · ' + p.bloodGroup : '' }}</small>
                   </div>
                 </div>
               </td>
@@ -56,9 +56,9 @@
               </td>
               <td>
                 <div class="counts">
-                  <span title="Completed">{{ p.completed }} done</span>
-                  @if (p.missed) { <span class="missed" title="Missed">{{ p.missed }} missed</span> }
-                  @if (p.cancelled) { <span class="cancelled" title="Cancelled">{{ p.cancelled }} cancelled</span> }
+                  <span [title]="t('Completed')">{{ t('{n} done', { n: p.completed }) }}</span>
+                  @if (p.missed) { <span class="missed" [title]="t('Missed')">{{ t('{n} missed', { n: p.missed }) }}</span> }
+                  @if (p.cancelled) { <span class="cancelled" [title]="t('Cancelled')">{{ t('{n} cancelled', { n: p.cancelled }) }}</span> }
                 </div>
               </td>
               <td>{{ p.lastVisit ? fullDate(p.lastVisit) : '—' }}</td>
@@ -68,31 +68,31 @@
                     <div>
                       <strong>{{ fullDate(a.date) }} · {{ timeLabel(a.time) }}</strong>
                       <small>
-                        <span class="status-pill" [class]="a.status">{{ a.status }}</span>
-                        @if (a.type === 'emergency') { <span class="status-pill cancelled">Emergency</span> }
+                        <span class="status-pill" [class]="a.status">{{ t(a.status) }}</span>
+                        @if (a.type === 'emergency') { <span class="status-pill cancelled">{{ t('Emergency') }}</span> }
                       </small>
                     </div>
                     <div class="btns">
                       @if (a.status === 'pending') {
                         <button type="button" class="ok" [disabled]="store.busy() === a.id" (click)="act(p, a, 'confirmed')">
-                          <mat-icon>check</mat-icon>Confirm
+                          <mat-icon>check</mat-icon>{{ t('Confirm') }}
                         </button>
                       }
                       <button type="button" class="no" [disabled]="store.busy() === a.id" (click)="act(p, a, 'cancelled')">
-                        <mat-icon>close</mat-icon>Cancel
+                        <mat-icon>close</mat-icon>{{ t('Cancel') }}
                       </button>
                     </div>
                   </div>
                 } @empty {
-                  <span class="none">No upcoming visits</span>
+                  <span class="none">{{ t('No upcoming visits') }}</span>
                 }
               </td>
               <td>
-                <button type="button" class="hist" (click)="history(p)"><mat-icon>history</mat-icon>History</button>
+                <button type="button" class="hist" (click)="history(p)"><mat-icon>history</mat-icon>{{ t('History') }}</button>
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="6" class="none">{{ patients().length ? 'No patients match.' : 'No patients have booked with you yet.' }}</td></tr>
+            <tr><td colspan="6" class="none">{{ patients().length ? t('No patients match.') : t('No patients have booked with you yet.') }}</td></tr>
           }
         </tbody>
       </table>

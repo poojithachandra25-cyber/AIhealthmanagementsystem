@@ -9,6 +9,7 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { dayLabel, fromIso, timeLabel } from './dashboard.data';
+import { t } from '../../core/i18n/i18n';
 
 export interface CancelDialogData {
   /** Who the appointment is with, from the reader's side: the doctor or the patient. */
@@ -37,10 +38,10 @@ export async function confirmCancel(dialog: MatDialog, data: CancelDialogData): 
   template: `
     <div class="body">
       <span class="icon"><mat-icon>event_busy</mat-icon></span>
-      <h2 mat-dialog-title>Cancel appointment?</h2>
+      <h2 mat-dialog-title>{{ t('Cancel appointment?') }}</h2>
       <mat-dialog-content>
         <p>
-          Do you want to cancel the appointment with <strong>{{ a.withName }}</strong>?
+          {{ t('Do you want to cancel the appointment with {name}?', { name: a.withName }) }}
         </p>
         <div class="details">
           @if (a.department) {
@@ -54,12 +55,12 @@ export async function confirmCancel(dialog: MatDialog, data: CancelDialogData): 
             {{ note.text }}
           </p>
         }
-        <small>This slot will be released for other patients.</small>
+        <small>{{ t('This slot will be released for other patients.') }}</small>
       </mat-dialog-content>
     </div>
     <mat-dialog-actions>
-      <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>No, keep it</button>
-      <button mat-flat-button class="danger" [mat-dialog-close]="true">Yes, cancel</button>
+      <button mat-stroked-button [mat-dialog-close]="false" cdkFocusInitial>{{ t('No, keep it') }}</button>
+      <button mat-flat-button class="danger" [mat-dialog-close]="true">{{ t('Yes, cancel') }}</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -156,6 +157,8 @@ export async function confirmCancel(dialog: MatDialog, data: CancelDialogData): 
   `,
 })
 export class CancelDialog {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   protected readonly a = inject<CancelDialogData>(MAT_DIALOG_DATA);
   protected readonly when = `${dayLabel(fromIso(this.a.date))} · ${timeLabel(this.a.time)}`;
 }

@@ -22,6 +22,7 @@ import {
   withGst,
 } from '../patient.api';
 import { aiDoctorImage } from '../../../../core/doctor-avatar';
+import { t } from '../../../../core/i18n/i18n';
 
 export interface BookDialogData {
   doctor: Doctor;
@@ -46,6 +47,8 @@ export interface BookDialogData {
   styleUrl: './book-dialog.scss',
 })
 export class BookDialog {
+  /** Translates dashboard text (EN | हिं toggle). */
+  protected readonly t = t;
   /** AI-generated doctor image, shown when there is no photo (Specs/departments.md). */
   protected readonly aiImage = aiDoctorImage;
   private readonly ref = inject(MatDialogRef<BookDialog>);
@@ -57,13 +60,13 @@ export class BookDialog {
   protected readonly photoFailed = signal(false);
 
   private readonly workDays = new Set(this.doctor.availability.map((a) => a.day));
-  protected readonly days = this.doctor.availability.map((a) => DAY_NAMES[a.day]).join(', ');
+  protected readonly days = this.doctor.availability.map((a) => t(DAY_NAMES[a.day])).join(', ');
   /** One range when every day matches; otherwise doctors set different hours per day. */
   protected readonly hours = (() => {
     const a = this.doctor.availability;
     if (!a.length) return '';
     const same = a.every((x) => x.start === a[0].start && x.end === a[0].end);
-    return same ? `${timeLabel(a[0].start)} – ${timeLabel(a[0].end)}` : 'hours vary by day';
+    return same ? `${timeLabel(a[0].start)} – ${timeLabel(a[0].end)}` : t('hours vary by day');
   })();
 
   protected readonly minDate = new Date(new Date().setHours(0, 0, 0, 0));

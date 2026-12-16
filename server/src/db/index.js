@@ -89,6 +89,8 @@ const ADDED_COLUMNS = [
   ['users', 'emergency_contact_name', 'VARCHAR(120) NULL AFTER address'],
   ['users', 'emergency_contact_phone', 'VARCHAR(30) NULL AFTER emergency_contact_name'],
   // JWTs issued before this moment are rejected (password change/reset signs out other sessions).
+  // Each user's dashboard language (EN | हिं toggle).
+  ['users', 'language', "ENUM('en', 'hi') NOT NULL DEFAULT 'en' AFTER role"],
   ['users', 'password_changed_at', 'TIMESTAMP NULL DEFAULT NULL AFTER password_hash'],
   // Admin-managed doctor credentials, shown read-only on the doctor's Profile.
   ['doctors', 'qualifications', 'VARCHAR(255) NULL AFTER experience_years'],
